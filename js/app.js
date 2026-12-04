@@ -551,7 +551,7 @@ function listen() {
   const hide = loadJSON(LISTEN_HIDE) ?? {};
   return `<main class="page">
     <header class="list-head"><button class="icon-btn" ${key === 'cxp' ? 'data-action="cxp"' : key ? 'data-action="cx" data-m="listen"' : 'data-action="practice"'} aria-label="Quay lại">${icon('arrow-left')}</button><h1>${key === 'cxp' ? `Nghe ${esc(cxPickName())}` : key ? esc(cxLesson.title) : `Nghe ${esc(pickedLesson ? pickedName() : 'tất cả')}`}</h1><span class="counter">${i + 1}/${items.length}</span></header>
-    <div class="seg lang"><button class="${hide.py ? '' : 'on'}" data-action="listen-hide" data-k="py" aria-pressed="${!hide.py}">Pinyin</button><button class="${hide.vi ? '' : 'on'}" data-action="listen-hide" data-k="vi" aria-pressed="${!hide.vi}">Nghĩa</button></div>
+    <div class="seg lang"><button class="${hide.py ? '' : 'on'}" data-action="listen-hide" data-k="py" aria-pressed="${!hide.py}">Pinyin</button><button class="${hide.vi ? '' : 'on'}" data-action="listen-hide" data-k="vi" aria-pressed="${!hide.vi}">Nghĩa</button><button class="${hide.x2 ? 'on' : ''}" data-action="listen-hide" data-k="x2" aria-pressed="${!!hide.x2}">Lặp 2 lần</button></div>
     <div class="stage"><div class="card center${hide.py ? ' py-off' : ''}${hide.vi ? ' vi-off' : ''}">${c.zh}${meaningHtml(c)}</div></div>
     ${view.state.ask ? `<div class="footer two">
       <button class="btn" data-action="listen-restart">${icon('arrow-counter-clockwise')} Nghe lại từ đầu</button>
@@ -586,9 +586,11 @@ function listenStep() {
     if (st.i < st.items.length - 1) { st.i++; listenStep(); } else { st.on = false; st.i = 0; saveListen(0); keepAlive.pause(); render(); mediaState(); }
   };
   mediaState(c.text, c.en);
+  // "Lặp 2 lần" toggle (her order): Chinese read twice; read per item so a tap applies from the next clip.
+  const sayZh = (t, go) => say(t, (loadJSON(LISTEN_HIDE) ?? {}).x2 ? () => (live() ? say(t, go) : null) : go);
   // Vietnamese meaning first (her order), then the item itself.
-  if (EN) play(`audio/vi/${encodeURIComponent(c.text)}.mp3`, c.en, 'vi-VN', () => (live() ? say(c.text, after) : null));
-  else sayVi(c.text, c.vi, () => (live() ? say(c.text, () => (live() ? sayEn(c.en, after) : null)) : null));
+  if (EN) play(`audio/vi/${encodeURIComponent(c.text)}.mp3`, c.en, 'vi-VN', () => (live() ? sayZh(c.text, after) : null));
+  else sayVi(c.text, c.vi, () => (live() ? sayZh(c.text, () => (live() ? sayEn(c.en, after) : null)) : null));
 }
 
 /** Lock-screen / notification controls for "Luyện nghe". */
