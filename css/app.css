@@ -375,6 +375,7 @@ body.typing .card .speak { position: absolute; top: 8px; right: 8px; }
 .pick-list input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); }
 .listen-ctl { grid-template-columns: 64px 1fr 64px; }
 .list-head .counter { margin-left: auto; }
+.counter.jump { background: none; border: 0; padding: 4px 2px; text-decoration: underline dotted; cursor: pointer; color: var(--muted); }
 /* Workbook (Bài tập HSK1) */
 .wb-part h2 { font-size: 17px; margin: 24px 0 2px; }
 .wb-part > .muted { margin: 0 0 10px; font-size: 14px; }

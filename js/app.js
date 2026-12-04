@@ -550,7 +550,7 @@ function listen() {
   const c = writeCard(itemKind(x), x);
   const hide = loadJSON(LISTEN_HIDE) ?? {};
   return `<main class="page">
-    <header class="list-head"><button class="icon-btn" ${key === 'cxp' ? 'data-action="cxp"' : key ? 'data-action="cx" data-m="listen"' : 'data-action="practice"'} aria-label="Quay lại">${icon('arrow-left')}</button><h1>${key === 'cxp' ? `Nghe ${esc(cxPickName())}` : key ? esc(cxLesson.title) : `Nghe ${esc(pickedLesson ? pickedName() : 'tất cả')}`}</h1><span class="counter">${i + 1}/${items.length}</span></header>
+    <header class="list-head"><button class="icon-btn" ${key === 'cxp' ? 'data-action="cxp"' : key ? 'data-action="cx" data-m="listen"' : 'data-action="practice"'} aria-label="Quay lại">${icon('arrow-left')}</button><h1>${key === 'cxp' ? `Nghe ${esc(cxPickName())}` : key ? esc(cxLesson.title) : `Nghe ${esc(pickedLesson ? pickedName() : 'tất cả')}`}</h1><button class="counter jump" data-action="listen-jump" aria-label="Nhảy tới số thứ tự">${i + 1}/${items.length}</button></header>
     <div class="seg lang"><button class="${hide.py ? '' : 'on'}" data-action="listen-hide" data-k="py" aria-pressed="${!hide.py}">Pinyin</button><button class="${hide.vi ? '' : 'on'}" data-action="listen-hide" data-k="vi" aria-pressed="${!hide.vi}">Nghĩa</button><button class="${hide.x2 ? 'on' : ''}" data-action="listen-hide" data-k="x2" aria-pressed="${!!hide.x2}">Lặp 2 lần</button></div>
     <div class="stage"><div class="card center${hide.py ? ' py-off' : ''}${hide.vi ? ' vi-off' : ''}">${c.zh}${meaningHtml(c)}</div></div>
     ${view.state.ask ? `<div class="footer two">
@@ -1656,6 +1656,7 @@ root.addEventListener('click', (e) => {
   else if (act === 'listen-restart') { Object.assign(view.state, { i: 0, on: true }); keepAlive.play().catch(() => {}); listenStep(); }
   else if (act === 'listen-toggle') listenToggle();
   else if (act === 'listen-move') listenMove(+el.dataset.d);
+  else if (act === 'listen-jump') { const st = view.state, n = parseInt(prompt(`Nghe từ số (1–${st.items.length}):`, st.i + 1), 10); if (n > 0) { st.ask = false; listenMove(Math.min(n, st.items.length) - 1 - st.i); } }
   else if (act === 'words') { view = { name: 'words' }; render(); }
   else if (act === 'hsk') { view = { name: 'hsk' }; render(); }
   else if (act === 'rad') {
