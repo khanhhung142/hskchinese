@@ -244,23 +244,24 @@ function practice() {
 }
 
 /** Ghép nghĩa: 5 words on the left, their meanings shuffled on the right; tap one of each to pair. */
-function startMatch() {
-  const pool = practiceWords().filter(inLesson);
-  if (pool.length < 2) return alert(`${pickedName()} chưa đủ từ để ghép.`);
+function startMatch(cx) {
+  // Chinext: Từ vựng items of the picked lessons, as {hanzi, meanings} like vocab words
+  const pool = cx ? [...new Map(cxPool('cxw').map((x) => [x.zh, { hanzi: x.zh, meanings: [x.vi] }])).values()] : practiceWords().filter(inLesson);
+  if (pool.length < 2) return alert(`${cx ? cxPickName() : pickedName()} chưa đủ từ để ghép.`);
   const ws = shuffle(pool).slice(0, 5);
-  view = { name: 'match', ws, right: shuffle(ws.map((w) => w.hanzi)), ok: [], sel: null, bad: null, miss: 0 };
+  view = { name: 'match', cx, ws, right: shuffle(ws.map((w) => w.hanzi)), ok: [], sel: null, bad: null, miss: 0 };
   render();
 }
 function match() {
-  const { ws, right, ok, sel, bad, miss } = view;
+  const { ws, right, ok, sel, bad, miss, cx } = view;
   const cell = (side, hz, label, han) => `<button class="match-c${han ? ' han' : ''}${ok.includes(hz) ? ' ok' : ''}${sel?.side === side && sel.hz === hz ? ' sel' : ''}${bad?.includes(`${side}${hz}`) ? ' bad' : ''}" data-action="match-pick" data-side="${side}" data-hz="${esc(hz)}"${ok.includes(hz) ? ' disabled' : ''}>${esc(label)}</button>`;
   const byHz = Object.fromEntries(ws.map((w) => [w.hanzi, w]));
   const done = ok.length === ws.length;
   return `<main class="page">
-    <header class="list-head"><button class="icon-btn" data-action="practice" aria-label="Quay lại">${icon('arrow-left')}</button><h1>Ghép nghĩa</h1><span class="counter">${ok.length}/${ws.length}</span></header>
+    <header class="list-head"><button class="icon-btn" data-action="${cx ? 'cxp' : 'practice'}" aria-label="Quay lại">${icon('arrow-left')}</button><h1>Ghép nghĩa</h1><span class="counter">${ok.length}/${ws.length}</span></header>
     <p class="tomie wb-toast" role="status"></p>
     <div class="match">${ws.map((w, i) => cell('l', w.hanzi, w.hanzi, true) + cell('r', right[i], byHz[right[i]].meanings.join('; '))).join('')}</div>
-    ${done ? `<p class="muted center">Xong! Sai ${miss} lần.</p><div class="footer"><button class="btn primary block" data-action="match">${icon('shuffle')} Lượt mới</button></div>` : ''}
+    ${done ? `<p class="muted center">Xong! Sai ${miss} lần.</p><div class="footer"><button class="btn primary block" data-action="${cx ? 'cx-match' : 'match'}">${icon('shuffle')} Lượt mới</button></div>` : ''}
   </main>`;
 }
 function matchPick(side, hz) {
@@ -968,7 +969,8 @@ function cxPracticeView() {
   return `<main class="page"><header class="list-head"><button class="icon-btn" data-action="home" aria-label="Quay lại">${icon('arrow-left')}</button><h1>Chinext Education</h1></header>
     <details class="field pick"${view.open ? ' open' : ''}><summary>${esc(cxPick ? cxPickName() : 'Tất cả các bài')}</summary><div class="pick-list">${box('', 'Tất cả các bài', !cxPick)}${cxPractice().map((l) => box(l.id, l.title, p.includes(l.id))).join('')}</div></details>
     <nav class="menu">${btn('cxw', 'pencil-simple-line', 'Luyện viết chữ')}${btn('cxs', 'text-align-left', 'Luyện viết câu')}${btn('cxm', 'translate', 'Luyện từ vựng')}
-      <button class="menu-item" data-action="cx-listen">${icon('headphones')}<span><b>Luyện nghe</b></span>${icon('caret-right')}</button></nav></main>`;
+      <button class="menu-item" data-action="cx-listen">${icon('headphones')}<span><b>Luyện nghe</b></span>${icon('caret-right')}</button>
+      <button class="menu-item" data-action="cx-match">${icon('arrows-left-right')}<span><b>Ghép nghĩa</b></span>${icon('caret-right')}</button></nav></main>`;
 }
 
 // ---------- Giáo trình (data/textbook.json: 新HSK教程1 lessons 1–15 + appendix; mp3 per Chinese line in textbook/) ----------
@@ -1359,6 +1361,7 @@ root.addEventListener('click', (e) => {
   else if (act === 'tab') { view = { name: 'words', tab: el.dataset.tab }; render(); }
   else if (act === 'write') startWrite(el.dataset.mode);
   else if (act === 'match') startMatch();
+  else if (act === 'cx-match') startMatch(true);
   else if (act === 'match-pick') matchPick(el.dataset.side, el.dataset.hz);
   else if (act === 'write-next') startWrite(view.mode);
   else if (act === 'reveal') { view.state = { ...view.state, typed: root.querySelector('#hz-in').value, revealed: true }; render(); say(writeCard(view.mode, view.item).text); }
