@@ -238,8 +238,37 @@ function practice() {
       <button class="menu-item" data-action="write" data-mode="sentence">${icon('text-align-left')}<span><b>Luyện viết câu</b></span>${icon('caret-right')}</button>
       <button class="menu-item" data-action="write" data-mode="vocab">${icon('translate')}<span><b>${T.vocab[0]}</b></span>${icon('caret-right')}</button>
       <button class="menu-item" data-action="listen">${icon('headphones')}<span><b>Luyện nghe</b></span>${icon('caret-right')}</button>
+      <button class="menu-item" data-action="match">${icon('arrows-left-right')}<span><b>Ghép nghĩa</b></span>${icon('caret-right')}</button>
     </nav>
   </main>`;
+}
+
+/** Ghép nghĩa: 5 words on the left, their meanings shuffled on the right; tap one of each to pair. */
+function startMatch() {
+  const pool = practiceWords().filter(inLesson);
+  if (pool.length < 2) return alert(`${pickedName()} chưa đủ từ để ghép.`);
+  const ws = shuffle(pool).slice(0, 5);
+  view = { name: 'match', ws, right: shuffle(ws.map((w) => w.hanzi)), ok: [], sel: null, bad: null, miss: 0 };
+  render();
+}
+function match() {
+  const { ws, right, ok, sel, bad, miss } = view;
+  const cell = (side, hz, label, han) => `<button class="match-c${han ? ' han' : ''}${ok.includes(hz) ? ' ok' : ''}${sel?.side === side && sel.hz === hz ? ' sel' : ''}${bad?.includes(`${side}${hz}`) ? ' bad' : ''}" data-action="match-pick" data-side="${side}" data-hz="${esc(hz)}"${ok.includes(hz) ? ' disabled' : ''}>${esc(label)}</button>`;
+  const byHz = Object.fromEntries(ws.map((w) => [w.hanzi, w]));
+  const done = ok.length === ws.length;
+  return `<main class="page">
+    <header class="list-head"><button class="icon-btn" data-action="practice" aria-label="Quay lại">${icon('arrow-left')}</button><h1>Ghép nghĩa</h1><span class="counter">${ok.length}/${ws.length}</span></header>
+    <p class="tomie wb-toast" role="status"></p>
+    <div class="match">${ws.map((w, i) => cell('l', w.hanzi, w.hanzi, true) + cell('r', right[i], byHz[right[i]].meanings.join('; '))).join('')}</div>
+    ${done ? `<p class="muted center">Xong! Sai ${miss} lần.</p><div class="footer"><button class="btn primary block" data-action="match">${icon('shuffle')} Lượt mới</button></div>` : ''}
+  </main>`;
+}
+function matchPick(side, hz) {
+  const v = view;
+  if (v.ok.includes(hz)) return;
+  if (!v.sel || v.sel.side === side) { v.sel = { side, hz }; v.bad = null; if (side === 'l') say(hz); return render(); }
+  if (v.sel.hz === hz) { v.ok.push(hz); v.sel = v.bad = null; say(hz); render(); if (v.ok.length === v.ws.length) toast(v.miss ? TOMIE.bad : TOMIE.ok); return; }
+  v.bad = [`${v.sel.side}${v.sel.hz}`, `${side}${hz}`]; v.sel = null; v.miss++; render();
 }
 
 const lessonTitle = (id) => data.lessons.find((l) => l.id === id)?.title ?? `Bài ${id}`;
@@ -1121,7 +1150,7 @@ let wasTyping = false;
 let lastKey = 'home||', popping = false;
 
 function render() {
-  const views = { home, hsk, practice, radicals, words: wordList, quiz, summary, write, listen, wb: workbook, tb: textbook, toeic: toeicView, cxp: cxPracticeView, radw: radWrite };
+  const views = { home, hsk, practice, radicals, words: wordList, quiz, summary, write, listen, wb: workbook, tb: textbook, toeic: toeicView, cxp: cxPracticeView, radw: radWrite, match };
   wasTyping = document.activeElement?.matches?.('#hz-in, #py') ?? false;
   if (view.name !== 'practice') lessonPickerOpen = false; // picker reopens closed next time
   root.innerHTML = views[view.name]();
@@ -1329,6 +1358,8 @@ root.addEventListener('click', (e) => {
   else if (act === 'radw-quiz') { root.querySelector('#hw-msg').textContent = 'Viết theo nét mờ, đúng thứ tự nét.'; radQuiz(); }
   else if (act === 'tab') { view = { name: 'words', tab: el.dataset.tab }; render(); }
   else if (act === 'write') startWrite(el.dataset.mode);
+  else if (act === 'match') startMatch();
+  else if (act === 'match-pick') matchPick(el.dataset.side, el.dataset.hz);
   else if (act === 'write-next') startWrite(view.mode);
   else if (act === 'reveal') { view.state = { ...view.state, typed: root.querySelector('#hz-in').value, revealed: true }; render(); say(writeCard(view.mode, view.item).text); }
   else if (act === 'check-write') checkWrite();

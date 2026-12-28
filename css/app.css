@@ -510,3 +510,13 @@ body.typing .tips { display: none; }
 
 /* Luyện nghe: Pinyin / Nghĩa toggles */
 .card.py-off .py, .card.py-off .py-big, .card.vi-off .meaning, .card.vi-off .vi { display: none; }
+
+/* Ghép nghĩa: two columns, hanzi left, meaning right */
+.match { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; }
+.match-c { min-height: 56px; padding: 8px 10px; font: inherit; color: var(--text); background: var(--surface); border: 2.5px solid var(--line); border-radius: var(--r-ctl); overflow-wrap: anywhere; }
+.match-c.han { font-family: var(--han); font-size: 24px; }
+.match-c.sel { border-color: var(--accent); background: var(--accent-soft); }
+.match-c.bad { border-color: #e5484d; animation: match-shake .3s; }
+.match-c.ok { opacity: .35; border-color: var(--pink); }
+@keyframes match-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .match-c.bad { animation: none; } }
