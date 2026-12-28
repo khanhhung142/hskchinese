@@ -207,10 +207,7 @@ function home() {
     <nav class="menu">
       ${EN ? '' : `<button class="menu-item" data-action="rad">${icon('tree-structure')}<span><b>Bộ thủ</b></span>${icon('caret-right')}</button>`}
       ${EN ? `<button class="menu-item" data-action="practice">${icon('pencil-simple-line')}<span><b>Luyện tập</b></span>${icon('caret-right')}</button>` : `<button class="menu-item" data-action="hsk">${icon('graduation-cap')}<span><b>HSK</b></span>${icon('caret-right')}</button>
-      <button class="menu-item" data-action="cx">${icon('chalkboard-teacher')}<span><b>Chinext Education</b></span>${icon('caret-right')}</button>
-      <button class="menu-item" data-action="rd">${icon('book-bookmark')}<span><b>Luyện đọc</b></span>${icon('caret-right')}</button>
-      <button class="menu-item" data-action="song">${icon('music-notes')}<span><b>Học hát</b></span>${icon('caret-right')}</button>
-      <button class="menu-item" data-action="film">${icon('film-strip')}<span><b>Học qua phim</b></span>${icon('caret-right')}</button>`}
+      <button class="menu-item" data-action="cx">${icon('chalkboard-teacher')}<span><b>Chinext Education</b></span>${icon('caret-right')}</button>`}
       ${EN ? `<button class="menu-item" data-action="toeic">${icon('exam')}<span><b>Đề TOEIC</b></span>${icon('caret-right')}</button>` : ''}
       ${EN ? `<button class="menu-item" data-action="words">${icon('list-bullets')}<span><b>Tra cứu</b></span>${icon('caret-right')}</button>` : ''}
     </nav>
@@ -455,7 +452,7 @@ function summary() {
 const practiceWords = () => data.words.filter((w) => w.lesson > 0 || picked().includes(0));
 
 /** Items a write mode draws from: the picked lessons, or the open Chinext session. */
-const writePool = (mode) => (mode === 'cx' ? cxLesson.items : mode.startsWith('cx') ? cxPool(mode) : (mode === 'sentence' ? data.sentences : practiceWords()).filter(inLesson));
+const writePool = (mode) => (mode.startsWith('cx') ? cxPool(mode) : (mode === 'sentence' ? data.sentences : practiceWords()).filter(inLesson));
 function pickWriteItem(mode, prev) {
   const id = (x) => x.id ?? x.hanzi;
   const all = writePool(mode);
@@ -463,7 +460,7 @@ function pickWriteItem(mode, prev) {
   const seen = loadSeen();
   let pool = all.filter((x) => !seen[mode]?.includes(id(x)));
   if (!pool.length) { pool = all; seen[mode] = (seen[mode] ?? []).filter((i) => !all.some((x) => id(x) === i)); }
-  const item = pool.length ? drawFromBag(`${mode}|${mode === 'cx' ? cxLesson.id : mode.startsWith('cx') ? cxPick : pickedLesson}`, pool, id, prev) : undefined;
+  const item = pool.length ? drawFromBag(`${mode}|${mode.startsWith('cx') ? cxPick : pickedLesson}`, pool, id, prev) : undefined;
   if (item) { (seen[mode] ??= []).push(id(item)); try { sessionStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch { /* private mode */ } }
   return item;
 }
@@ -510,7 +507,7 @@ function write() {
   const status = state.done ? `<p class="write-status ok">${icon('check-circle', true)} Đúng rồi</p>`
     : state.wrong ? `<p class="write-status bad">${icon('x-circle', true)} Chưa đúng, thử lại</p>` : '';
   return `<main class="page">
-    <header class="list-head"><button class="icon-btn" ${mode === 'cx' ? 'data-action="cx" data-m="write"' : mode.startsWith('cx') ? 'data-action="cxp"' : 'data-action="practice"'} aria-label="Quay lại">${icon('arrow-left')}</button><h1>${WRITE_TITLES[mode]}</h1><span class="counter">${writeCount(mode)}</span></header>
+    <header class="list-head"><button class="icon-btn" ${mode.startsWith('cx') ? 'data-action="cxp"' : 'data-action="practice"'} aria-label="Quay lại">${icon('arrow-left')}</button><h1>${WRITE_TITLES[mode]}</h1><span class="counter">${writeCount(mode)}</span></header>
     <div class="stage">
       <div class="card center">
         ${shown ? c.zh : ''}
@@ -550,7 +547,7 @@ function listen() {
   const c = writeCard(itemKind(x), x);
   const hide = loadJSON(LISTEN_HIDE) ?? {};
   return `<main class="page">
-    <header class="list-head"><button class="icon-btn" ${key === 'cxp' ? 'data-action="cxp"' : key ? 'data-action="cx" data-m="listen"' : 'data-action="practice"'} aria-label="Quay lại">${icon('arrow-left')}</button><h1>${key === 'cxp' ? `Nghe ${esc(cxPickName())}` : key ? esc(cxLesson.title) : `Nghe ${esc(pickedLesson ? pickedName() : 'tất cả')}`}</h1><button class="counter jump" data-action="listen-jump" aria-label="Nhảy tới số thứ tự">${i + 1}/${items.length}</button></header>
+    <header class="list-head"><button class="icon-btn" ${key === 'cxp' ? 'data-action="cxp"' : 'data-action="practice"'} aria-label="Quay lại">${icon('arrow-left')}</button><h1>${key === 'cxp' ? `Nghe ${esc(cxPickName())}` : `Nghe ${esc(pickedLesson ? pickedName() : 'tất cả')}`}</h1><button class="counter jump" data-action="listen-jump" aria-label="Nhảy tới số thứ tự">${i + 1}/${items.length}</button></header>
     <div class="seg lang"><button class="${hide.py ? '' : 'on'}" data-action="listen-hide" data-k="py" aria-pressed="${!hide.py}">Pinyin</button><button class="${hide.vi ? '' : 'on'}" data-action="listen-hide" data-k="vi" aria-pressed="${!hide.vi}">Nghĩa</button><button class="${hide.x2 ? 'on' : ''}" data-action="listen-hide" data-k="x2" aria-pressed="${!!hide.x2}">Lặp 2 lần</button></div>
     <div class="stage"><div class="card center${hide.py ? ' py-off' : ''}${hide.vi ? ' vi-off' : ''}">${c.zh}${meaningHtml(c)}</div></div>
     ${view.state.ask ? `<div class="footer two">
@@ -901,21 +898,12 @@ function radQuiz() {
 }
 
 // ---------- Chinext Education (data/chinext.json: sentences from the class videos, one session per buổi) ----------
-let cxData, cxLesson, cxDict = {}; // cxDict = data/cx_dict.json {word: [pinyin, vi]}: words in class sentences that vocab.json lacks
-async function openCx(m) {
+let cxData;
+async function openCx() {
   try { cxData ??= await (await fetch('data/chinext.json', { cache: 'no-cache' })).json(); } catch { return alert('Không tải được Chinext.'); }
-  fetch('data/cx_dict.json').then((r) => r.json()).then((d) => { cxDict = d; }).catch(() => {});
   player.pause(); keepAlive.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel();
-  view = { name: 'cx', lvl: m ?? '' };
+  view = { name: 'cxp' };
   render(); mediaState();
-}
-const CX_AT_KEY = 'hsk-cx-at'; // {lessonId: {t: video seconds, d: 'd/m'}}: where each buổi was left
-const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-function cxView() {
-  const at = loadJSON(CX_AT_KEY) ?? {};
-  const item = (l) => `<button class="menu-item" data-action="cx-go" data-id="${l.id}">${icon('chalkboard-teacher')}<span><b>${esc(l.title)}</b><small>${l.items.length} câu${at[l.id] ? ` · Đang học ${mmss(at[l.id].t)} · ${at[l.id].d}` : ''}</small></span>${icon('caret-right')}</button>`;
-  const vids = cxData.lessons.filter((l) => l.yt);
-  return `<main class="page"><header class="list-head"><button class="icon-btn" ${view.lvl === 'rec' ? 'data-action="cx"' : 'data-action="home"'} aria-label="Quay lại">${icon('arrow-left')}</button><h1>${view.lvl === 'rec' ? 'Video record' : 'Chinext Education'}</h1></header><nav class="menu">${view.lvl === 'rec' ? vids.map(item).join('') : `<button class="menu-item" data-action="cxp">${icon('pencil-simple-line')}<span><b>Luyện tập</b><small>Từ vựng, mẫu câu theo tiết / bài</small></span>${icon('caret-right')}</button><button class="menu-item" data-action="cx" data-m="rec">${icon('video')}<span><b>Video record</b><small>${vids.length} buổi học</small></span>${icon('caret-right')}</button>`}</nav></main>`;
 }
 
 // Chinext Luyện tập: lessons without a video (from the class slides: words g 'Từ vựng' + sentences), same modes as Luyện tập.
@@ -948,294 +936,11 @@ function cxPracticeView() {
   const p = cxPick.split(',').filter(Boolean).map(Number);
   const box = (v, t, on) => `<label><input type="checkbox" class="cx-pick" value="${v}"${on ? ' checked' : ''}> ${esc(t)}</label>`;
   const btn = (m, ic, t) => `<button class="menu-item" data-action="write" data-mode="${m}">${icon(ic)}<span><b>${t}</b></span>${icon('caret-right')}</button>`;
-  return `<main class="page"><header class="list-head"><button class="icon-btn" data-action="cx" aria-label="Quay lại">${icon('arrow-left')}</button><h1>Luyện tập</h1></header>
+  return `<main class="page"><header class="list-head"><button class="icon-btn" data-action="home" aria-label="Quay lại">${icon('arrow-left')}</button><h1>Chinext Education</h1></header>
     <details class="field pick"${view.open ? ' open' : ''}><summary>${esc(cxPick ? cxPickName() : 'Tất cả các bài')}</summary><div class="pick-list">${box('', 'Tất cả các bài', !cxPick)}${cxPractice().map((l) => box(l.id, l.title, p.includes(l.id))).join('')}</div></details>
     <nav class="menu">${btn('cxw', 'pencil-simple-line', 'Luyện viết chữ')}${btn('cxs', 'text-align-left', 'Luyện viết câu')}${btn('cxm', 'translate', 'Luyện từ vựng')}
       <button class="menu-item" data-action="cx-listen">${icon('headphones')}<span><b>Luyện nghe</b></span>${icon('caret-right')}</button></nav></main>`;
 }
-
-/** Học theo video: class video on top, the buổi's sentences in video order; tap = seek, Dừng = pause and write the current one. */
-function cxVideoView() {
-  const l = cxLesson, rows = cxRows();
-  return `<main class="page song cxv"><header class="list-head"><button class="icon-btn" data-action="cx" data-m="rec" aria-label="Quay lại">${icon('arrow-left')}</button><h1>${esc(l.title)}</h1></header>
-    <div class="song-yt"><div id="yt"></div></div>
-    <div class="cxv-pad field" hidden>
-      <form class="input-row"><input id="cxv-in" lang="zh-CN" placeholder="Gõ hoặc viết câu vào ô dưới" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></form>
-      <div class="hand"><canvas id="hand-pad" aria-label="Ô viết tay"></canvas>
-        <div class="cands" id="hand-cands"><span class="muted">Viết chữ vào ô trên</span></div>
-        <div class="hand-tools"><button type="button" class="btn" data-action="hand-undo">${icon('arrow-counter-clockwise')} Lùi nét</button><button type="button" class="btn" data-action="hand-clear">${icon('eraser')} Xoá ô</button><button type="button" class="btn" data-action="hand-back" aria-label="Xoá chữ cuối">${icon('backspace')}</button></div>
-      </div>
-      <p class="write-status" role="status"></p>
-      <button class="btn primary" data-action="cxv-check">Kiểm tra</button>
-    </div>
-    <p class="muted rd-hint">Chạm vào câu để tua video tới đoạn cô giảng, chạm vào một chữ để xem nghĩa. Bấm Luyện viết để viết câu đó.</p>
-    <div class="sheet rd-sheet cxv-sheet" hidden></div>
-    <div class="song-lines">${rows.map((x, i) => `<div class="cxv-row"><button class="song-line" data-action="cxv-seek" data-i="${i}"><small class="song-py">${esc(x.py)}</small><span class="han">${cxWords(x.zh)}</span><small class="tb-vi">${esc(x.vi)}</small></button><button class="cxv-open" data-action="cxv-open" data-i="${i}" aria-expanded="false">${icon('pencil-simple-line')} Luyện viết</button></div>`).join('')}</div>
-  </main>`;
-}
-/** Sentence split into tappable words: greedy longest match over vocab.json + cx_dict.json. */
-function cxWords(zh) {
-  const has = (w) => wordMap.has(w) || cxDict[w], out = [];
-  for (let i = 0; i < zh.length;) {
-    let n = Math.min(8, zh.length - i);
-    while (n > 1 && !has(zh.slice(i, i + n))) n--;
-    const w = zh.slice(i, i + n);
-    out.push('，。？！'.includes(w) ? esc(w) : `<span class="cxv-w" data-action="cxv-w" data-w="${esc(w)}">${esc(w)}</span>`);
-    i += n;
-  }
-  return out.join('');
-}
-/** Tapped word: fill the view's one sheet in place (re-rendering would kill the video). */
-function cxvWord(w) {
-  const k = wordMap.get(w) ?? filmCx.get(w), d = cxDict[w], sh = root.querySelector('.cxv-sheet');
-  const line = k ? `${k.pinyin.join(' / ')} · ${k.meanings.join('; ')}` : d ? `${d[0]} · ${d[1]}` : '';
-  sh.innerHTML = `<div><h3><span class="han rd-big">${esc(w)}</span><button class="speak" data-say="${esc(w)}" aria-label="Nghe">${icon('speaker-high', true)}</button><button class="icon-btn rd-x" data-action="cxv-wx" aria-label="Đóng">${icon('x')}</button></h3>
-    ${line ? `<p><b>${esc(line)}</b></p>` : ''}${charTips(w).replace('<details', '<details open')}</div>`;
-  sh.hidden = false;
-}
-const cxRows = () => cxLesson.items.filter((x) => x.t != null).sort((a, b) => a.t - b.t);
-let cxvAt = 0; // row index being practised
-let cxvLoop = null; // [start, end] sec: the practised sentence replays while the pad is open (her order: loop, not pause)
-function startCxVideo() {
-  const rows = cxRows();
-  cxvLoop = null;
-  const make = () => {
-    const id = cxLesson.id, start = Math.floor((loadJSON(CX_AT_KEY) ?? {})[id]?.t ?? 0);
-    ytPlayer = new YT.Player('yt', { videoId: cxLesson.yt, playerVars: { playsinline: 1, rel: 0, start } });
-    songTimer = setInterval(() => { // highlight the sentence being taught
-      const t = ytPlayer.getCurrentTime?.() ?? 0, els = root.querySelectorAll('.song-line');
-      if (cxvLoop && (t >= cxvLoop[1] || t < cxvLoop[0] - 1)) { ytPlayer.seekTo(cxvLoop[0], true); return; }
-      if (t > 0 && ytPlayer.getPlayerState?.() === 1) { const at = loadJSON(CX_AT_KEY) ?? {}, n = new Date(); at[id] = { t: Math.floor(t), d: `${n.getDate()}/${n.getMonth() + 1}` }; localStorage.setItem(CX_AT_KEY, JSON.stringify(at)); }
-      const i = rows.findLastIndex((x) => x.t <= t + 0.5), cur = root.querySelector('.song-line.on');
-      if (els[i] && els[i] !== cur) { cur?.classList.remove('on'); els[i].classList.add('on'); if (ytPlayer.getPlayerState?.() === 1 && !cxvLoop) els[i].scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-    }, 500);
-  };
-  if (window.YT?.Player) return make();
-  window.onYouTubeIframeAPIReady = make;
-  if (!document.getElementById('yt-api')) document.head.append(Object.assign(document.createElement('script'), { id: 'yt-api', src: 'https://www.youtube.com/iframe_api' }));
-}
-/** Expand the writing box under row i (the video loops that sentence); same row again = close, video plays on. Moves one DOM node: re-rendering would kill the video. */
-function cxvPad(i) {
-  const pad = root.querySelector('.cxv-pad'), btns = root.querySelectorAll('.cxv-open');
-  const close = !pad.hidden && cxvAt === i;
-  btns.forEach((b) => b.setAttribute('aria-expanded', 'false'));
-  if (close) { pad.hidden = true; cxvLoop = null; return; }
-  cxvAt = i;
-  const rows = cxRows(), t0 = rows[i].t, t1 = rows[i].e ?? Math.max(rows.find((x) => x.t > t0)?.t ?? 0, t0 + 8); // e = explicit end; else until next row's t, at least 8s
-  cxvLoop = [t0, t1];
-  ytPlayer?.seekTo?.(t0, true); ytPlayer?.playVideo?.();
-  btns[i].setAttribute('aria-expanded', 'true');
-  btns[i].after(pad);
-  pad.hidden = false;
-  Object.assign(pad.querySelector('.write-status'), { textContent: '', className: 'write-status' });
-  pad.querySelector('#cxv-in').value = '';
-  if (!pad.dataset.ready) { pad.dataset.ready = 1; setupHand(); } else clearInk();
-  // Scroll so the whole pad sits above the screen bottom, but never under the sticky video.
-  const v = root.querySelector('.song-yt').getBoundingClientRect().bottom, r = pad.getBoundingClientRect();
-  scrollBy({ top: Math.min(r.bottom - innerHeight + 8, r.top - v - 8), behavior: 'smooth' });
-}
-function cxvCheck() {
-  const x = cxRows()[cxvAt], pad = root.querySelector('.cxv-pad'), typed = pad.querySelector('#cxv-in').value;
-  if (!typed.trim()) return;
-  const ok = [x.zh, ...(x.alt ?? [])].some((t) => sameHanzi(typed, t));
-  Object.assign(pad.querySelector('.write-status'), { textContent: ok ? 'Đúng rồi' : 'Chưa đúng, thử lại', className: `write-status ${ok ? 'ok' : 'bad'}` });
-  if (ok) { ytPlayer?.pauseVideo?.(); say(x.zh); } // her order: video stops while the answer is read
-}
-
-// ---------- Luyện đọc (data/reading.json: public-domain stories retold per HSK level, read one episode at a time) ----------
-let rdData;
-const RD_DONE_KEY = 'hsk-rd-done'; // {'storyId-ep': 1}
-const RD_PY_KEY = 'hsk-rd-py'; // '1' = pinyin shown over every word
-async function openReading(lvl, id, ep) {
-  try {
-    rdData ??= await (await fetch('data/reading.json', { cache: 'no-cache' })).json();
-    if (rad) for (const [c, t] of Object.entries(rdData.chars)) rad.chars[c] ??= t; // tips for story-only characters
-  } catch { return alert('Không tải được bài đọc.'); }
-  view = { name: 'rd', lvl: +lvl || 0, id: id || '', ep: +ep || 0 };
-  render();
-  scrollTo(0, 0);
-}
-const rdLvl = (n) => (n === 7 ? 'HSK7–9' : `HSK${n}`);
-function readingView() {
-  const back = (lvl = '', id = '') => `<button class="icon-btn" data-action="${view.lvl ? 'rd' : 'home'}" data-lvl="${lvl}" data-id="${id}" aria-label="Quay lại">${icon('arrow-left')}</button>`;
-  const done = loadJSON(RD_DONE_KEY) ?? {};
-  const read = (s) => s.eps.filter((_, i) => done[`${s.id}-${i + 1}`]).length;
-  if (!view.lvl) {
-    return `<main class="page"><header class="list-head">${back()}<h1>Luyện đọc</h1></header><nav class="menu">${[1, 2, 3, 4, 5, 6, 7].map((n) => {
-      const ss = rdData.stories.filter((s) => s.lvl === n);
-      return `<button class="menu-item" data-action="rd" data-lvl="${n}">${icon('book-bookmark')}<span><b>${rdLvl(n)}</b><small>${ss.length ? `${ss.length} truyện · ${ss.reduce((a, s) => a + s.eps.length, 0)} tập` : 'Chưa có truyện'}</small></span>${icon('caret-right')}</button>`;
-    }).join('')}</nav></main>`;
-  }
-  const s = rdData.stories.find((x) => x.id === view.id);
-  if (!s) {
-    const ss = rdData.stories.filter((x) => x.lvl === view.lvl);
-    return `<main class="page"><header class="list-head">${back()}<h1>${rdLvl(view.lvl)}</h1></header><nav class="menu">${ss.map((x) =>
-      `<button class="menu-item${read(x) === x.eps.length ? ' done' : ''}" data-action="rd" data-lvl="${x.lvl}" data-id="${x.id}">${icon('book-open')}<span><b><span class="han">${esc(x.title)}</span> · ${esc(x.vi)}</b><small>${x.eps.length > 1 ? `${read(x)}/${x.eps.length} tập · ` : ''}${esc(x.src)}</small></span>${icon('caret-right')}</button>`).join('') || '<p class="muted">Chưa có truyện.</p>'}</nav></main>`;
-  }
-  if (!view.ep && s.eps.length === 1) view.ep = 1;
-  if (!view.ep) {
-    return `<main class="page"><header class="list-head">${back(s.lvl)}<h1 class="han">${esc(s.title)}</h1><span class="counter">${icon('heart', true)} ${read(s)}/${s.eps.length}</span></header>
-      <p class="muted">${esc(s.vi)} · ${esc(s.src)}</p><nav class="menu">${s.eps.map((e, i) =>
-      `<button class="menu-item${done[`${s.id}-${i + 1}`] ? ' done' : ''}" data-action="rd" data-lvl="${s.lvl}" data-id="${s.id}" data-ep="${i + 1}">${icon(done[`${s.id}-${i + 1}`] ? 'check-circle' : 'circle')}<span><b>Tập ${i + 1}: <span class="han">${esc(e.title)}</span></b><small>${esc(e.vi)}</small></span>${icon('caret-right')}</button>`).join('')}</nav></main>`;
-  }
-  const e = s.eps[view.ep - 1], py = localStorage.getItem(RD_PY_KEY) === '1', key = `${s.id}-${view.ep}`;
-  const lines = e.lines.map((ln, li) => `<p class="rd-line"><button class="speak sm" data-au="reading/${key}-${li + 1}.mp3" data-zh="${esc(ln.t.map((t) => t[0]).join(''))}" aria-label="Nghe">${icon('speaker-high', true)}</button><span><span class="rd-zh">${ln.t.map((t, ti) => (t[1]
-    ? `<button class="rd-w" data-action="rd-w" data-l="${li}" data-t="${ti}">${py ? `<small>${esc(t[1])}</small>` : ''}<span class="han">${esc(t[0])}</span></button>`
-    : `<span class="han rd-p">${esc(t[0])}</span>`)).join('')}</span><small class="tb-vi rd-vi">${esc(ln.vi)}</small></span></p>`).join('');
-  return `<main class="page rd${view.vi ? ' vi-on' : ''}"><header class="list-head">${back(s.lvl, s.eps.length > 1 ? s.id : '')}<h1>${s.eps.length > 1 ? `Tập ${view.ep}` : esc(s.vi)}</h1></header><p class="tomie wb-toast" role="status"></p>
-    <h2 class="tb-title">${zhPy(e.title)}<small>${esc(e.vi)}</small></h2>
-    <div class="seg lang"><button class="${py ? 'on' : ''}" data-action="rd-py" aria-pressed="${py}">Pinyin</button><button class="${view.vi ? 'on' : ''}" data-action="rd-vi" aria-pressed="${!!view.vi}">Dịch</button></div>
-    <p class="muted rd-hint">Chạm vào một từ để xem nghĩa.</p>
-    <div class="rd-text">${lines}</div>
-    <div class="tb-next"><button class="btn primary block" data-action="rd-learnt" ${done[key] ? 'disabled' : ''}>${done[key] ? 'Đã đọc xong' : 'Đã đọc'}</button>${s.eps.length > 1 ? pager('rd-ep', s.eps.map((_, i) => i + 1), view.ep, (n) => `Tập ${n}`) : ''}</div>
-    ${view.w ? rdSheet(e.lines[view.w[0]].t[view.w[1]]) : ''}
-  </main>`;
-}
-/** Tapped word: pinyin, meaning in this sentence, HSK level, components + memory tip, like the vocab cards. */
-function rdSheet([w, py, vi]) {
-  const known = wordMap.get(w), lv = rdData.lv[w];
-  return `<div class="sheet rd-sheet"><div>
-    <h3><span class="han rd-big">${esc(w)}</span><button class="speak" data-au="reading/w/${esc(w)}.mp3" data-zh="${esc(w)}" aria-label="Nghe">${icon('speaker-high', true)}</button><button class="icon-btn rd-x" data-action="rd-close" aria-label="Đóng">${icon('x')}</button></h3>
-    <p><b>${esc(py)}</b> · ${esc(vi)}${lv ? ` <span class="chip-sm">${rdLvl(Math.min(lv, 7))}</span>` : ''}</p>
-    ${known ? `<p class="muted">Trong app: ${esc(known.pinyin.join(' / '))} · ${esc(known.meanings.join('; '))}</p>` : ''}
-    ${charTips(w).replace('<details', '<details open')}
-  </div></div>`;
-}
-
-// ---------- Học hát (data/songs.json: synced lyrics + pinyin + Vietnamese; audio = YouTube embed) ----------
-let songData, ytPlayer, songTimer;
-async function openSongs(id) {
-  try { songData ??= await (await fetch('data/songs.json', { cache: 'no-cache' })).json(); } catch { return alert('Không tải được bài hát.'); }
-  stopSong();
-  view = { name: 'song', id: id || '', vi: view.name === 'song' ? view.vi : true };
-  render();
-  scrollTo(0, 0);
-  if (id) startSong(songData.songs.find((s) => s.id === id));
-}
-function songView() {
-  const back = `<button class="icon-btn" data-action="${view.id ? 'song' : 'home'}" aria-label="Quay lại">${icon('arrow-left')}</button>`;
-  const s = songData.songs.find((x) => x.id === view.id);
-  if (!s) {
-    return `<main class="page"><header class="list-head">${back}<h1>Học hát</h1></header><nav class="menu">${songData.songs.map((x) =>
-      `<button class="menu-item" data-action="song" data-id="${x.id}">${icon('music-notes')}<span><b><span class="han">${esc(x.title)}</span> · ${esc(x.vi)}</b><small>${esc(x.artist)}</small></span>${icon('caret-right')}</button>`).join('')}</nav></main>`;
-  }
-  const py = localStorage.getItem(RD_PY_KEY) !== '0'; // shares the Luyện đọc pinyin toggle, default on
-  return `<main class="page song${view.vi ? ' vi-on' : ''}${py ? '' : ' py-off'}"><header class="list-head">${back}<h1><span class="han">${esc(s.title)}</span></h1></header>
-    <p class="muted">${esc(s.vi)} · ${esc(s.artist)}</p>
-    <div class="song-yt"><div id="yt"></div></div>
-    <div class="seg lang"><button class="${py ? 'on' : ''}" data-action="song-py" aria-pressed="${py}">Pinyin</button><button class="${view.vi ? 'on' : ''}" data-action="song-vi" aria-pressed="${!!view.vi}">Dịch</button></div>
-    <p class="muted rd-hint">Chạm vào một câu để hát lại từ câu đó.</p>
-    <div class="song-lines">${s.lines.map((l, i) => `<button class="song-line" data-action="song-seek" data-i="${i}"><small class="song-py">${esc(l.py)}</small><span class="han">${esc(l.zh)}</span><small class="tb-vi rd-vi">${esc(l.vi)}</small></button>`).join('')}</div>
-  </main>`;
-}
-function startSong(s) {
-  const make = () => {
-    ytPlayer = new YT.Player('yt', { videoId: s.yt, playerVars: { playsinline: 1, rel: 0 } });
-    songTimer = setInterval(() => { // highlight the line being sung
-      const t = ytPlayer.getCurrentTime?.() ?? 0, rows = root.querySelectorAll('.song-line');
-      const i = s.lines.findLastIndex((l) => l.t <= t + 0.3), cur = root.querySelector('.song-line.on');
-      if (rows[i] && rows[i] !== cur) { cur?.classList.remove('on'); rows[i].classList.add('on'); if (ytPlayer.getPlayerState?.() === 1) rows[i].scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-    }, 300);
-  };
-  if (window.YT?.Player) return make();
-  window.onYouTubeIframeAPIReady = make;
-  if (!document.getElementById('yt-api')) document.head.append(Object.assign(document.createElement('script'), { id: 'yt-api', src: 'https://www.youtube.com/iframe_api' }));
-}
-function stopSong() { clearInterval(songTimer); ytPlayer?.destroy?.(); ytPlayer = null; }
-
-// ---------- Học qua phim (data/films.json: YouTube videos with Chinese subtitles; the video pauses on HSK words and reads their meaning) ----------
-let filmData, film, filmLast = -99, filmHold = false, filmBusy = false, filmCx = new Map(); // filmCx = Chinext Từ vựng words vocab.json lacks {pinyin, meanings, cx}
-const FILM_KEY = 'hsk-film'; // {mode: 'stop'|'show'|'off', known: {hanzi: 1}, seen: {id: 1}, at: {id: sec}, hide: {py, vi} subtitle lines off}
-const filmCfg = () => ({ mode: 'stop', known: {}, seen: {}, at: {}, ...loadJSON(FILM_KEY) });
-const filmSave = (f) => { const c = filmCfg(); f(c); try { localStorage.setItem(FILM_KEY, JSON.stringify(c)); } catch { /* private mode */ } };
-async function openFilm(id) {
-  try { filmData ??= await (await fetch('data/films.json', { cache: 'no-cache' })).json(); } catch { return alert('Không tải được phim.'); }
-  try { cxData ??= await (await fetch('data/chinext.json', { cache: 'no-cache' })).json(); } catch { /* stops on vocab.json words only */ }
-  for (const x of (cxData?.lessons ?? []).flatMap((l) => l.items)) if (x.g.startsWith('Từ vựng') && !wordMap.has(x.zh) && !filmCx.has(x.zh)) filmCx.set(x.zh, { pinyin: [x.py], meanings: [x.vi], cx: 1 });
-  stopSong(); player.pause();
-  film = filmData.films.find((x) => x.id === id);
-  view = { name: 'film', id: id || '' };
-  render(); scrollTo(0, 0);
-  if (film) startFilm();
-}
-/** Words of a line, greedy longest match over every saved word (HSK + Chinext Từ vựng); `hit` = not yet marked Thuộc rồi here. */
-function filmWords(zh) {
-  const c = filmCfg(), out = [];
-  for (let i = 0; i < zh.length;) {
-    let n = Math.min(8, zh.length - i);
-    while (n > 1 && !filmWord(zh.slice(i, i + n))) n--;
-    const w = zh.slice(i, i + n);
-    out.push({ w, hit: !!filmWord(w) && !c.known[w] });
-    i += n;
-  }
-  return out;
-}
-const filmWord = (w) => wordMap.get(w) ?? filmCx.get(w);
-function filmView() {
-  const c = filmCfg(), back = `<button class="icon-btn" data-action="${view.id ? 'film' : 'home'}" aria-label="Quay lại">${icon('arrow-left')}</button>`;
-  const modes = [['stop', 'Dừng + đọc'], ['show', 'Chỉ hiện nghĩa'], ['off', 'Tắt']].map(([m, t]) => `<button class="${c.mode === m ? 'on' : ''}" data-action="film-mode" data-m="${m}">${t}</button>`).join('');
-  if (!film) {
-    const mins = (x) => `${Math.round(x.dur / 60)} phút`;
-    return `<main class="page film-list"><header class="list-head">${back}<h1>Học qua phim</h1><span class="counter">${icon('heart', true)} ${Object.keys(c.seen).length}/${filmData.films.length}</span></header><p class="tomie wb-toast" role="status"></p>
-      <div class="seg lang">${modes}</div>
-      <button class="btn primary block" data-action="film-rand">${icon('shuffle')} Phim ngẫu nhiên</button>
-      <p class="muted rd-hint">% = phần lời trong video là từ đã có trong app. Càng cao càng dễ. ${Object.keys(c.known).length ? `Đã đánh dấu thuộc ${Object.keys(c.known).length} từ.` : ''}</p>
-      <nav class="menu">${filmData.films.map((x) => `<button class="menu-item${c.seen[x.id] ? ' done' : ''}" data-action="film" data-id="${x.id}">${icon('film-strip')}<span><b>${esc(x.title)}</b><small>${esc(x.g)} · ${mins(x)} · ${x.cov}% từ đã học${c.at[x.id] ? ` · Đang xem ${Math.floor(c.at[x.id] / 60)}:${String(c.at[x.id] % 60).padStart(2, '0')}` : ''}</small></span>${icon('caret-right')}</button>`).join('')}</nav></main>`;
-  }
-  return `<main class="page song cxv film"><header class="list-head">${back}<h1>${esc(film.title)}</h1></header>
-    <div class="song-yt"><div id="yt"></div></div>
-    <div class="film-sub${c.hide?.py ? ' py-off' : ''}${c.hide?.vi ? ' vi-off' : ''}"><p class="han film-zh"></p><small class="muted film-py"></small><small class="film-vi"></small></div>
-    <div class="seg lang">${modes}</div>
-    <div class="seg lang film-hide">${[['py', 'Pinyin'], ['vi', 'Nghĩa']].map(([k, t]) => `<button class="${c.hide?.[k] ? '' : 'on'}" data-action="film-hide" data-k="${k}" aria-pressed="${!c.hide?.[k]}">${t}</button>`).join('')}</div>
-    <button class="btn block film-next" data-action="film-rand">${icon('shuffle')} Xem video khác</button>
-    <p class="muted rd-hint">Chạm vào một chữ trên phụ đề để xem nghĩa. Từ tô hồng là từ video sẽ dừng lại. Nguồn: ${esc(film.ch)} (YouTube).</p>
-    <div class="sheet rd-sheet cxv-sheet" hidden></div>
-  </main>`;
-}
-function startFilm() {
-  filmLast = -99; filmHold = false; filmBusy = false;
-  const shown = new Set(), at = Math.floor(filmCfg().at[film.id] ?? 0), id = film.id;
-  let cur = -1;
-  const make = () => {
-    ytPlayer = new YT.Player('yt', { videoId: film.id, playerVars: { playsinline: 1, rel: 0, start: at, cc_load_policy: 0 } });
-    songTimer = setInterval(() => {
-      if (view.name !== 'film' || film?.id !== id) return;
-      const t = ytPlayer.getCurrentTime?.() ?? 0, playing = ytPlayer.getPlayerState?.() === 1;
-      const i = film.lines.findLastIndex((l) => l.t <= t + 0.2), l = film.lines[i];
-      if (playing && t > 0) filmSave((c) => { c.at[id] = Math.floor(t); if (t > (film.dur || 1e9) * 0.9) c.seen[id] = 1; });
-      if (i !== cur) {
-        cur = i;
-        const on = l && t <= l.e + 1, ws = on ? filmWords(l.zh) : [];
-        root.querySelector('.film-zh').innerHTML = ws.map(({ w, hit }) => (/[\u4e00-\u9fff]/.test(w) ? `<span class="cxv-w${hit ? ' film-hit' : ''}" data-action="cxv-w" data-w="${esc(w)}">${esc(w)}</span>` : esc(w))).join('');
-        root.querySelector('.film-py').textContent = on ? l.py : ''; root.querySelector('.film-vi').textContent = on ? l.vi || '' : '';
-      }
-      // Stop at the END of the line (the sentence is heard whole), at most once per 15s, one new word per stop.
-      const c = filmCfg();
-      if (!playing || c.mode === 'off' || filmBusy || !l || t < l.e - 0.35 || t > l.e + 0.5 || t - filmLast < 15) return;
-      const w = filmWords(l.zh).find((x) => x.hit && !shown.has(x.w))?.w;
-      if (!w) return;
-      shown.add(w); filmLast = t;
-      filmStop(w, c.mode === 'stop');
-    }, 250);
-  };
-  if (window.YT?.Player) return make();
-  window.onYouTubeIframeAPIReady = make;
-  if (!document.getElementById('yt-api')) document.head.append(Object.assign(document.createElement('script'), { id: 'yt-api', src: 'https://www.youtube.com/iframe_api' }));
-}
-/** Show the word's meaning; mode stop = pause, read Chinese then Vietnamese, play on (unless held). */
-function filmStop(w, pause) {
-  const k = filmWord(w), sh = root.querySelector('.cxv-sheet');
-  sh.innerHTML = `<div><h3><span class="han rd-big">${esc(w)}</span><button class="speak" data-say="${esc(w)}" aria-label="Nghe">${icon('speaker-high', true)}</button><button class="icon-btn rd-x" data-action="film-go" aria-label="Đóng">${icon('x')}</button></h3>
-    <p><b>${esc(k.pinyin.join(' / '))} · ${esc(k.meanings.join('; '))}</b></p>
-    <div class="footer two"><button class="btn" data-action="film-known" data-w="${esc(w)}">${icon('check')} Thuộc rồi</button>${pause ? `<button class="btn" data-action="film-hold">${icon('pause')} Giữ lại</button>` : ''}</div></div>`;
-  sh.hidden = false; filmHold = false;
-  if (!pause) { filmBusy = true; return setTimeout(() => { filmBusy = false; if (!filmHold) sh.hidden = true; }, 4000); }
-  filmBusy = true; ytPlayer?.pauseVideo?.();
-  const go = () => setTimeout(() => { if (!filmHold && view.name === 'film') filmGo(); }, 600);
-  const vi = k.meanings.join('; ');
-  say(w, () => (k.cx ? play(`audio/vicx/${encodeURIComponent(w)}.mp3`, vi, 'vi-VN', go) : sayVi(w, vi, go)));
-}
-function filmGo() { filmBusy = false; filmHold = false; const sh = root.querySelector('.cxv-sheet'); if (sh) sh.hidden = true; ytPlayer?.playVideo?.(); }
 
 // ---------- Giáo trình (data/textbook.json: 新HSK教程1 lessons 1–15 + appendix; mp3 per Chinese line in textbook/) ----------
 let tbData;
@@ -1416,15 +1121,15 @@ let wasTyping = false;
 let lastKey = 'home||', popping = false;
 
 function render() {
-  const views = { home, hsk, practice, radicals, words: wordList, quiz, summary, write, listen, wb: workbook, tb: textbook, toeic: toeicView, cx: cxView, cxp: cxPracticeView, cxv: cxVideoView, rd: readingView, song: songView, radw: radWrite, film: filmView };
+  const views = { home, hsk, practice, radicals, words: wordList, quiz, summary, write, listen, wb: workbook, tb: textbook, toeic: toeicView, cxp: cxPracticeView, radw: radWrite };
   wasTyping = document.activeElement?.matches?.('#hz-in, #py') ?? false;
   if (view.name !== 'practice') lessonPickerOpen = false; // picker reopens closed next time
   root.innerHTML = views[view.name]();
   // Phone back button: one history entry per screen opened by a tap (Chrome skips entries pushed without a tap,
   // e.g. from popstate, and back then closes the app). Home drops them all; popstate walks back via the screen's arrow.
-  const key = [view.name, view.lvl, view.ep ? `${view.id}#${view.ep}` : view.id].join('|'), d = history.state?.d ?? 0; // Luyện đọc: story#episode
+  const key = [view.name, view.lvl, view.id].join('|'), d = history.state?.d ?? 0;
   if (view.name === 'home') { if (d) history.go(-d); }
-  else if (key !== lastKey && !popping && !(view.id && lastKey.startsWith(`${view.name}|${view.lvl}|`) && !lastKey.endsWith('|') && !view.ep === !lastKey.includes('#'))) history.pushState({ d: d + 1 }, ''); // prev/next lesson replaces, not stacks
+  else if (key !== lastKey && !popping && !(view.id && lastKey.startsWith(`${view.name}|${view.lvl}|`) && !lastKey.endsWith('|'))) history.pushState({ d: d + 1 }, ''); // prev/next lesson replaces, not stacks
   lastKey = key;
   if (view.name === 'quiz') onQuestionShown();
   if (view.name === 'radw') setupRadWrite();
@@ -1564,7 +1269,7 @@ root.addEventListener('click', (e) => {
   }
   else if (act === 't-retry') { if (confirm('Làm lại từ đầu?')) openToeic(view.lvl, view.id); }
   else if (act === 't-rec') toggleRec(el);
-  else if (act === 'cx') { stopSong(); openCx(el.dataset.m); }
+  else if (act === 'cx') openCx();
   else if (act === 'cxp') { player.pause(); keepAlive.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); view = { name: 'cxp' }; render(); mediaState(); }
   else if (act === 'cx-listen') {
     const items = [...cxPool('cxw'), ...cxPool('cxs')];
@@ -1572,15 +1277,6 @@ root.addEventListener('click', (e) => {
     const at = (loadJSON(LISTEN_KEY) ?? {})[`cxp${cxPick}`];
     if (at > 0 && at < items.length) { view = { name: 'listen', state: { items, i: at, on: false, ask: true, key: 'cxp' } }; render(); }
     else { view = { name: 'listen', state: { items, i: 0, on: true, key: 'cxp' } }; keepAlive.play().catch(() => {}); listenStep(); }
-  }
-  else if (act === 'cxv-seek') { if (cxvLoop) { cxvLoop = null; root.querySelector('.cxv-pad').hidden = true; } ytPlayer?.seekTo?.(cxRows()[+el.dataset.i].t, true); ytPlayer?.playVideo?.(); }
-  else if (act === 'cxv-open') cxvPad(+el.dataset.i);
-  else if (act === 'cxv-w') cxvWord(el.dataset.w);
-  else if (act === 'cxv-wx') root.querySelector('.cxv-sheet').hidden = true;
-  else if (act === 'cxv-check') cxvCheck();
-  else if (act === 'cx-go') {
-    cxLesson = cxData.lessons.find((l) => l.id === +el.dataset.id);
-    stopSong(); view = { name: 'cxv', id: cxLesson.id }; render(); scrollTo(0, 0); startCxVideo();
   }
   else if (act === 'wb') openWorkbook(el.dataset.id, el.dataset.lvl);
   else if (act === 'wb-play') wbPlay(el.dataset.n);
@@ -1592,45 +1288,6 @@ root.addEventListener('click', (e) => {
     (act === 'tb' ? openTextbook(el.dataset.id) : Promise.resolve(render())).then(() => fresh && toast(TOMIE.learnt));
   }
   else if (act === 'tb') openTextbook(el.dataset.id, el.dataset.lvl);
-  else if (act === 'song') openSongs(el.dataset.id);
-  else if (act === 'film') openFilm(el.dataset.id);
-  else if (act === 'film-rand') {
-    const c = filmCfg(), easy = (x) => x.cov >= 55, all = filmData.films.filter((x) => x.id !== film?.id); // never the one playing
-    const pool = [all.filter((x) => !c.seen[x.id] && easy(x)), all.filter((x) => !c.seen[x.id]), all].find((p) => p.length);
-    openFilm(pool[Math.floor(Math.random() * pool.length)].id);
-  }
-  else if (act === 'film-mode') { filmSave((c) => { c.mode = el.dataset.m; }); root.querySelectorAll('[data-action=film-mode]').forEach((b) => b.classList.toggle('on', b === el)); }
-  else if (act === 'film-known') { filmSave((c) => { c.known[el.dataset.w] = 1; }); toast(TOMIE.film); filmGo(); }
-  else if (act === 'film-hold') { filmHold = true; player.pause(); el.disabled = true; }
-  else if (act === 'film-go') filmGo();
-  else if (act === 'film-hide') { // toggle classes only: a re-render kills the video
-    const k = el.dataset.k; let off; filmSave((c) => { c.hide = { ...c.hide, [k]: !c.hide?.[k] }; off = c.hide[k]; });
-    el.classList.toggle('on', !off); el.setAttribute('aria-pressed', !off); root.querySelector('.film-sub')?.classList.toggle(`${k}-off`, off);
-  }
-  else if (act === 'song-seek') { const t = songData.songs.find((x) => x.id === view.id).lines[+el.dataset.i].t; ytPlayer?.seekTo?.(Math.max(0, t - 0.3), true); ytPlayer?.playVideo?.(); }
-  else if (act === 'song-py' || act === 'song-vi') {
-    if (act === 'song-py') { try { localStorage.setItem(RD_PY_KEY, localStorage.getItem(RD_PY_KEY) === '0' ? '1' : '0'); } catch { /* private mode */ } } else view.vi = !view.vi;
-    const page = root.querySelector('.song'), py = localStorage.getItem(RD_PY_KEY) !== '0'; // toggle classes only: re-rendering would kill the video
-    page.classList.toggle('py-off', !py); page.classList.toggle('vi-on', !!view.vi);
-    root.querySelector('[data-action=song-py]').classList.toggle('on', py); root.querySelector('[data-action=song-vi]').classList.toggle('on', !!view.vi);
-  }
-  else if (act === 'rd') openReading(el.dataset.lvl, el.dataset.id, el.dataset.ep);
-  else if (act === 'rd-w') { view.w = [+el.dataset.l, +el.dataset.t]; const y = scrollY; render(); scrollTo(0, y); const w = el.querySelector('.han').textContent; play(`reading/w/${encodeURIComponent(w)}.mp3`, w, 'zh-CN'); }
-  else if (act === 'rd-close') { view.w = null; const y = scrollY; render(); scrollTo(0, y); }
-  else if (act === 'rd-py' || act === 'rd-vi') {
-    if (act === 'rd-py') { try { localStorage.setItem(RD_PY_KEY, localStorage.getItem(RD_PY_KEY) === '1' ? '' : '1'); } catch { /* private mode */ } } else view.vi = !view.vi;
-    const y = scrollY; render(); scrollTo(0, y);
-  }
-  else if (act === 'rd-learnt' || (act === 'rd-ep' && +el.dataset.id === view.ep + 1)) {
-    // like Giáo trình: "Đã đọc" or going on to the next episode marks this one read
-    const done = loadJSON(RD_DONE_KEY) ?? {}, k = `${view.id}-${view.ep}`, fresh = !done[k];
-    done[k] = 1;
-    try { localStorage.setItem(RD_DONE_KEY, JSON.stringify(done)); } catch { /* private mode */ }
-    if (act === 'rd-ep') view = { ...view, ep: +el.dataset.id, w: null };
-    render(); if (act === 'rd-ep') scrollTo(0, 0);
-    if (fresh) toast(TOMIE.learnt);
-  }
-  else if (act === 'rd-ep') { view = { ...view, ep: +el.dataset.id, w: null }; render(); scrollTo(0, 0); }
   else if (act === 'wb-pick') { if (!view.done) { view.picks[el.dataset.n] = el.dataset.k; render(); } }
   else if (act === 'wb-submit') {
     view.done = true; wbAudio.pause();
@@ -1644,7 +1301,7 @@ root.addEventListener('click', (e) => {
   }
   else if (act === 'wb-retry') openWorkbook(view.id);
   else if (act === 'practice') { player.pause(); keepAlive.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); view = { name: 'practice' }; render(); mediaState(); }
-  else if (act === 'home') { stopSong(); stopRec(); player.pause(); keepAlive.pause(); wbAudio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); view = { name: 'home' }; render(); mediaState(); }
+  else if (act === 'home') { stopRec(); player.pause(); keepAlive.pause(); wbAudio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); view = { name: 'home' }; render(); mediaState(); }
   else if (act === 'listen') {
     const items = [...practiceWords().filter(inLesson), ...data.sentences.filter(inLesson)];
     if (!items.length) return alert(`${pickedName()} chưa có từ nào.`);
@@ -1678,8 +1335,8 @@ root.addEventListener('click', (e) => {
   else if (act === 'hand-toggle') { view.state = { ...view.state, typed: root.querySelector('#hz-in').value, hand: !view.state.hand }; render(); root.querySelector('.card')?.scrollIntoView({ block: 'start' }); }
   else if (act === 'hand-undo') { ink.pop(); redrawInk(); recognize(); }
   else if (act === 'hand-clear') clearInk();
-  else if (act === 'hand-back') { const input = root.querySelector('#hz-in, #cxv-in'); input.value = [...input.value].slice(0, -1).join(''); }
-  else if (act === 'hand-pick') { root.querySelector('#hz-in, #cxv-in').value += el.dataset.c; clearInk(); }
+  else if (act === 'hand-back') { const input = root.querySelector('#hz-in'); input.value = [...input.value].slice(0, -1).join(''); }
+  else if (act === 'hand-pick') { root.querySelector('#hz-in').value += el.dataset.c; clearInk(); }
   else if (act === 'start') startSession(el.dataset.mode);
   else if (act === 'flip') { view.state.flipped = true; render(); }
   else if (act === 'grade') { grade(el.dataset.ok === '1'); next(); }
@@ -1723,7 +1380,6 @@ root.addEventListener('change', (e) => {
 root.addEventListener('submit', (e) => {
   e.preventDefault();
   if (view.name === 'write') return checkWrite();
-  if (view.name === 'cxv') return cxvCheck();
   const q = view.qs[view.i];
   const typed = view.state.typed ?? '';
   if (!typed.trim()) return;
