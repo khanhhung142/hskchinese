@@ -50,7 +50,9 @@ const sayWord = (w) => say(w.hanzi, () => sayEn(w.en));
 const cxNow = () => (view.name === 'write' ? view.mode.startsWith('cx') : view.name === 'listen' && !!view.state.items?.[view.state.i]?.zh);
 const sayVi = (en, vi, next) => play(`audio/${cxNow() ? 'vicx' : 'vi'}/${encodeURIComponent(en)}.mp3`, vi, 'vi-VN', next);
 /** /english/ practice: English, then its Vietnamese meaning. */
-const sayEnVi = (en, vi, next) => say(en, () => sayVi(en, vi, next));
+/** /english/: Chinese translation mp3, named by the English text (audio/zhen/, see check.mjs). */
+const sayZhOf = (en, next) => play(`audio/zhen/${encodeURIComponent(en)}.mp3`, base?.words.find((w) => w.hanzi === en)?.zhm ?? base?.sentences.find((x) => x.text === en)?.zhm ?? '', 'zh-CN', next);
+const sayEnVi = (en, vi, next) => say(en, () => sayVi(en, vi, () => sayZhOf(en, next)));
 /** Chinese practice: English then Vietnamese meaning (audio/vi/<hanzi or sentence>.mp3). */
 const sayMean = (text, en, vi, next) => sayEn(en, () => sayVi(text, vi, next));
 function play(src, text, lang, next) {
@@ -260,7 +262,7 @@ function match() {
   return `<main class="page">
     <header class="list-head"><button class="icon-btn" data-action="${cx ? 'cxp' : 'practice'}" aria-label="Quay lại">${icon('arrow-left')}</button><h1>Ghép nghĩa</h1><span class="counter">${ok.length}/${ws.length}</span></header>
     <p class="tomie wb-toast" role="status"></p>
-    <div class="match">${ws.map((w, i) => cell('l', w.hanzi, w.hanzi, true) + cell('r', right[i], byHz[right[i]].meanings.join('; '), false, EN ? byHz[right[i]].zh : byHz[right[i]].en)).join('')}</div>
+    <div class="match">${ws.map((w, i) => cell('l', w.hanzi, w.hanzi, true) + cell('r', right[i], byHz[right[i]].meanings.join('; '), false, EN ? byHz[right[i]].zhm : byHz[right[i]].en)).join('')}</div>
     ${done ? `<p class="muted center">Xong! Sai ${miss} lần.</p><div class="footer"><button class="btn primary block" data-action="${cx ? 'cx-match' : 'match'}">${icon('shuffle')} Lượt mới</button></div>` : ''}
   </main>`;
 }
@@ -518,8 +520,8 @@ function drawFromBag(k, all, id, prev) {
 /** What the practice card shows and checks, for a word or a sentence. */
 // English: the headline is the Vietnamese meaning (`en` would repeat the answer), Chinese gloss under it (`vi` slot, not spoken).
 const writeCard = (mode, x) => (mode === 'cxw' || mode === 'cxm' ? { text: x.zh, zh: `<p class="big-han han">${esc(x.zh)}</p><p class="py-big">${esc(x.py)}</p>`, en: x.en ?? '', vi: x.vi } : mode.startsWith('cx') ? { text: x.zh, zh: `<p class="sentence han">${esc(x.zh)}</p><p class="py-big">${esc(x.py)}</p>`, en: x.en ?? '', vi: x.vi } : EN ? (mode === 'sentence'
-  ? { text: x.text, zh: `<p class="sentence">${sentenceHz(x)}</p>`, en: x.vi, vi: x.zh ?? '' }
-  : { text: x.hanzi, zh: `<p class="big-han">${esc(x.hanzi)}</p>${x.pinyin[0] ? `<p class="py-big">${esc(x.pinyin[0])}</p>` : ''}`, en: x.meanings.join('; '), vi: x.zh ?? '' })
+  ? { text: x.text, zh: `<p class="sentence">${sentenceHz(x)}</p>`, en: x.vi, vi: x.zhm ?? '' }
+  : { text: x.hanzi, zh: `<p class="big-han">${esc(x.hanzi)}</p>${x.pinyin[0] ? `<p class="py-big">${esc(x.pinyin[0])}</p>` : ''}`, en: x.meanings.join('; '), vi: x.zhm ?? '' })
   : mode === 'sentence'
   ? { text: sentenceText(x), zh: `<p class="sentence">${sentenceHz(x)}</p>`, en: x.en, vi: x.vi }
   : { text: x.hanzi, zh: `<p class="big-han han">${esc(x.hanzi)}</p><p class="py-big">${esc(x.pinyin.join(' / '))}</p>`, en: x.en, vi: x.meanings.join('; ') });
@@ -578,7 +580,7 @@ function listen() {
   const hide = loadJSON(LISTEN_HIDE) ?? {};
   return `<main class="page">
     <header class="list-head"><button class="icon-btn" ${key === 'cxp' ? 'data-action="cxp"' : 'data-action="practice"'} aria-label="Quay lại">${icon('arrow-left')}</button><h1>${key === 'cxp' ? `Nghe ${esc(cxPickName())}` : `Nghe ${esc(pickedLesson ? pickedName() : 'tất cả')}`}</h1><button class="counter jump" data-action="listen-jump" aria-label="Nhảy tới số thứ tự">${i + 1}/${items.length}</button></header>
-    <div class="seg lang"><button class="${hide.py ? '' : 'on'}" data-action="listen-hide" data-k="py" aria-pressed="${!hide.py}">Pinyin</button><button class="${hide.vi ? '' : 'on'}" data-action="listen-hide" data-k="vi" aria-pressed="${!hide.vi}">Nghĩa</button><button class="${hide.x2 ? 'on' : ''}" data-action="listen-hide" data-k="x2" aria-pressed="${!!hide.x2}">Lặp 2 lần</button></div>
+    <div class="seg lang"><button class="${hide.py ? '' : 'on'}" data-action="listen-hide" data-k="py" aria-pressed="${!hide.py}">Pinyin</button><button class="${hide.vi ? '' : 'on'}" data-action="listen-hide" data-k="vi" aria-pressed="${!hide.vi}">Nghĩa</button>${EN ? '' : `<button class="${hide.x2 ? 'on' : ''}" data-action="listen-hide" data-k="x2" aria-pressed="${!!hide.x2}">Lặp 2 lần</button>`}</div>
     <div class="stage"><div class="card center${hide.py ? ' py-off' : ''}${hide.vi ? ' vi-off' : ''}">${c.zh}${meaningHtml(c)}</div></div>
     ${view.state.ask ? `<div class="footer two">
       <button class="btn" data-action="listen-restart">${icon('arrow-counter-clockwise')} Nghe lại từ đầu</button>
@@ -616,7 +618,8 @@ function listenStep() {
   // "Lặp 2 lần" toggle (her order): Chinese read twice; read per item so a tap applies from the next clip.
   const sayZh = (t, go) => say(t, (loadJSON(LISTEN_HIDE) ?? {}).x2 ? () => (live() ? say(t, go) : null) : go);
   // Vietnamese meaning first (her order), then the item itself.
-  if (EN) play(`audio/vi/${encodeURIComponent(c.text)}.mp3`, c.en, 'vi-VN', () => (live() ? sayZh(c.text, after) : null));
+  // English (her order): Vietnamese, English twice, then Chinese.
+  if (EN) play(`audio/vi/${encodeURIComponent(c.text)}.mp3`, c.en, 'vi-VN', () => (live() ? say(c.text, () => (live() ? say(c.text, () => (live() ? sayZhOf(c.text, after) : null)) : null)) : null));
   else sayVi(c.text, c.vi, () => (live() ? sayZh(c.text, () => (live() ? sayEn(c.en, after) : null)) : null));
 }
 

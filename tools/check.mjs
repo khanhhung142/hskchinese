@@ -144,7 +144,7 @@ export function validateEnglish(raw) {
     if (texts.has(s.text)) err(at, `duplicate sentence ${s.text}`);
     texts.add(s.text);
     if (typeof s.vi !== 'string' || !s.vi) err(at, 'vi translation required');
-    if (typeof s.zh !== 'string' || !s.zh) err(at, 'zh (Chinese translation) required');
+    if (typeof s.zhm !== 'string' || !s.zhm) err(at, 'zh (Chinese translation) required');
     if (!seen.has(String(s.focus).toLowerCase())) err(at, `focus "${s.focus}" is not a word`);
     else if (!s.tokens.some((t) => sameWord(t, s.focus))) err(at, `focus "${s.focus}" must appear in the text as a whole word`);
   }
@@ -204,6 +204,8 @@ async function syncAudio(data, english, cx) {
       // Chinese practice reads the Vietnamese meaning too: audio/vi/<hanzi or sentence>.mp3.
       ...data.words.map((w) => [w.hanzi, w.meanings.join('; ')]), ...data.sentences.map((s) => [sentenceText(s), s.vi]),
     ], VOICE_VI)
+    // /english/ Chinese translation: audio/zhen/<english text>.mp3.
+    + await syncDir(path.join(AUDIO, 'zhen'), [...english.words.map((w) => [w.word, w.zh]), ...english.sentences.map((s) => [s.text, s.zh])], VOICE)
     // Chinext Education: own dir, its Vietnamese differs from the main app's for the same hanzi.
     + await syncDir(path.join(AUDIO, 'vicx'), cxItems.map((x) => [x.zh, x.vi]), VOICE_VI);
 }
