@@ -137,5 +137,30 @@ dates = {l['id']: l.get('date') for l in old['lessons']}
 import datetime
 lessons = [{'id': i, 'date': dates.get(i) or datetime.date.today().isoformat(), 'title': name} for i, _, name in SKILLS]
 words = [w for w in words if any(s['focus'] == w['word'] for s in sentences)]
+# Chinese gloss for each word/sentence (shown on Luyện tập cards), cached in data/english_zh.json {w: {word: zh}, s: {text: zh}}.
+ZH = D / 'english_zh.json'
+zh = json.loads(ZH.read_text()) if ZH.exists() else {'w': {}, 's': {}}
+def zh_batch(kind, keys):
+    what = 'English TOEIC words/phrases (Vietnamese meaning given for the sense)' if kind == 'w' else 'English sentences'
+    src = {k: m for k, m in keys}
+    for attempt in range(3):
+        try:
+            out = llm(f"""Translate these {what} into Simplified Chinese. Translation only: no pinyin, notes, brackets or slashes; words get the closest short Chinese word.
+Return ONLY a JSON array of [input, chinese] pairs, inputs copied exactly.
+{json.dumps(list(src.items()), ensure_ascii=False)}""")
+            got = {a: b.strip() for a, b in out if a in src and isinstance(b, str) and b.strip()}
+            assert set(got) == set(src), set(src) - set(got)
+            return kind, got
+        except Exception as e:
+            print('retry zh', kind, e)
+    raise SystemExit('FAIL: LLM zh')
+todo = [('w', b) for b in (lambda m: [m[i:i + 70] for i in range(0, len(m), 70)])([(w['word'], '; '.join(w['meanings'])) for w in words if w['word'] not in zh['w']])]
+todo += [('s', b) for b in (lambda m: [m[i:i + 70] for i in range(0, len(m), 70)])([(s['text'], s['vi']) for s in sentences if s['text'] not in zh['s']])]
+with cf.ThreadPoolExecutor(4) as ex:
+    for kind, got in ex.map(lambda j: zh_batch(*j), todo):
+        zh[kind].update(got)
+ZH.write_text(json.dumps({k: dict(sorted(zh[k].items())) for k in 'ws'}, ensure_ascii=False, indent=0) + '\n')
+for w in words: w['zh'] = zh['w'][w['word']]
+for s in sentences: s['zh'] = zh['s'][s['text']]
 (D / 'english.json').write_text(json.dumps({'lessons': lessons, 'words': words, 'sentences': sentences}))
 print('english.json:', {name: (sum(w['lesson'] == i for w in words), sum(s['lesson'] == i for s in sentences)) for i, _, name in SKILLS})

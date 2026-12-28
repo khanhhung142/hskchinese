@@ -127,8 +127,8 @@ test('sameHanzi matches typed Chinese exactly, ignoring spaces and punctuation',
 test('english: tokens keep multi-word entries, validation catches bad focus', () => {
   assert.deepEqual(enTokens('Thank you, teacher!', new Set(['thank you'])), ['Thank you', ',', 'teacher', '!']);
   assert.deepEqual(enTokens("I'm a student."), ["I'm", 'a', 'student', '.']);
-  const raw = { lessons: [{ id: 1, date: '2026-11-13', title: 'Bài 1' }], words: [{ word: 'hello', meanings: ['xin chào'], lesson: 1 }],
-    sentences: [{ id: '1-01', text: 'Hello, Lan!', vi: 'Chào Lan!', focus: 'hello', lesson: 1 }, { id: '1-02', text: 'Hi.', vi: 'Chào.', focus: 'hello', lesson: 1 }] };
+  const raw = { lessons: [{ id: 1, date: '2026-11-13', title: 'Bài 1' }], words: [{ word: 'hello', meanings: ['xin chào'], zh: '你好', lesson: 1 }],
+    sentences: [{ id: '1-01', text: 'Hello, Lan!', vi: 'Chào Lan!', zh: '你好，兰！', focus: 'hello', lesson: 1 }, { id: '1-02', text: 'Hi.', vi: 'Chào.', zh: '嗨。', focus: 'hello', lesson: 1 }] };
   const errs = validateEnglish(raw);
   assert.equal(errs.length, 1);
   assert.match(errs[0], /1-02: focus "hello" must appear/);

@@ -130,6 +130,7 @@ export function validateEnglish(raw) {
     if (!lessonIds.has(w.lesson)) err(at, `lesson ${w.lesson} does not exist`);
     if (!Array.isArray(w.meanings) || !w.meanings.length || w.meanings.some((m) => typeof m !== 'string' || !m)) err(at, 'meanings must be a non-empty array of strings');
     if (w.word.includes('/')) err(at, 'no "/" (it names an audio file)');
+    if (typeof w.zh !== 'string' || !w.zh) err(at, 'zh (Chinese gloss) required');
   }
   const ids = new Set();
   const texts = new Set();
@@ -143,6 +144,7 @@ export function validateEnglish(raw) {
     if (texts.has(s.text)) err(at, `duplicate sentence ${s.text}`);
     texts.add(s.text);
     if (typeof s.vi !== 'string' || !s.vi) err(at, 'vi translation required');
+    if (typeof s.zh !== 'string' || !s.zh) err(at, 'zh (Chinese translation) required');
     if (!seen.has(String(s.focus).toLowerCase())) err(at, `focus "${s.focus}" is not a word`);
     else if (!s.tokens.some((t) => sameWord(t, s.focus))) err(at, `focus "${s.focus}" must appear in the text as a whole word`);
   }

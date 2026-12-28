@@ -254,13 +254,13 @@ function startMatch(cx) {
 }
 function match() {
   const { ws, right, ok, sel, bad, miss, cx } = view;
-  const cell = (side, hz, label, han, en) => `<button class="match-c${han ? ' han' : ''}${ok.includes(hz) ? ' ok' : ''}${sel?.side === side && sel.hz === hz ? ' sel' : ''}${bad?.includes(`${side}${hz}`) ? ' bad' : ''}" data-action="match-pick" data-side="${side}" data-hz="${esc(hz)}"${ok.includes(hz) ? ' disabled' : ''}>${esc(label)}${en && !EN ? `<small class="match-en">${esc(en)}</small>` : ''}</button>`;
+  const cell = (side, hz, label, han, en) => `<button class="match-c${han ? ' han' : ''}${ok.includes(hz) ? ' ok' : ''}${sel?.side === side && sel.hz === hz ? ' sel' : ''}${bad?.includes(`${side}${hz}`) ? ' bad' : ''}" data-action="match-pick" data-side="${side}" data-hz="${esc(hz)}"${ok.includes(hz) ? ' disabled' : ''}>${esc(label)}${en ? `<small class="match-en${EN ? ' han' : ''}">${esc(en)}</small>` : ''}</button>`;
   const byHz = Object.fromEntries(ws.map((w) => [w.hanzi, w]));
   const done = ok.length === ws.length;
   return `<main class="page">
     <header class="list-head"><button class="icon-btn" data-action="${cx ? 'cxp' : 'practice'}" aria-label="Quay lại">${icon('arrow-left')}</button><h1>Ghép nghĩa</h1><span class="counter">${ok.length}/${ws.length}</span></header>
     <p class="tomie wb-toast" role="status"></p>
-    <div class="match">${ws.map((w, i) => cell('l', w.hanzi, w.hanzi, true) + cell('r', right[i], byHz[right[i]].meanings.join('; '), false, byHz[right[i]].en)).join('')}</div>
+    <div class="match">${ws.map((w, i) => cell('l', w.hanzi, w.hanzi, true) + cell('r', right[i], byHz[right[i]].meanings.join('; '), false, EN ? byHz[right[i]].zh : byHz[right[i]].en)).join('')}</div>
     ${done ? `<p class="muted center">Xong! Sai ${miss} lần.</p><div class="footer"><button class="btn primary block" data-action="${cx ? 'cx-match' : 'match'}">${icon('shuffle')} Lượt mới</button></div>` : ''}
   </main>`;
 }
@@ -516,10 +516,10 @@ function drawFromBag(k, all, id, prev) {
 }
 
 /** What the practice card shows and checks, for a word or a sentence. */
-// English: the headline is the Vietnamese meaning (`en` would repeat the answer).
+// English: the headline is the Vietnamese meaning (`en` would repeat the answer), Chinese gloss under it (`vi` slot, not spoken).
 const writeCard = (mode, x) => (mode === 'cxw' || mode === 'cxm' ? { text: x.zh, zh: `<p class="big-han han">${esc(x.zh)}</p><p class="py-big">${esc(x.py)}</p>`, en: x.en ?? '', vi: x.vi } : mode.startsWith('cx') ? { text: x.zh, zh: `<p class="sentence han">${esc(x.zh)}</p><p class="py-big">${esc(x.py)}</p>`, en: x.en ?? '', vi: x.vi } : EN ? (mode === 'sentence'
-  ? { text: x.text, zh: `<p class="sentence">${sentenceHz(x)}</p>`, en: x.vi, vi: '' }
-  : { text: x.hanzi, zh: `<p class="big-han">${esc(x.hanzi)}</p>${x.pinyin[0] ? `<p class="py-big">${esc(x.pinyin[0])}</p>` : ''}`, en: x.meanings.join('; '), vi: '' })
+  ? { text: x.text, zh: `<p class="sentence">${sentenceHz(x)}</p>`, en: x.vi, vi: x.zh ?? '' }
+  : { text: x.hanzi, zh: `<p class="big-han">${esc(x.hanzi)}</p>${x.pinyin[0] ? `<p class="py-big">${esc(x.pinyin[0])}</p>` : ''}`, en: x.meanings.join('; '), vi: x.zh ?? '' })
   : mode === 'sentence'
   ? { text: sentenceText(x), zh: `<p class="sentence">${sentenceHz(x)}</p>`, en: x.en, vi: x.vi }
   : { text: x.hanzi, zh: `<p class="big-han han">${esc(x.hanzi)}</p><p class="py-big">${esc(x.pinyin.join(' / '))}</p>`, en: x.en, vi: x.meanings.join('; ') });
@@ -527,7 +527,7 @@ const WRITE_TITLES = { write: T.write[0], vocab: T.vocab[0], sentence: 'Luyện 
 /** Modes that hide the Chinese until answered: vocab (meaning only), Chinext (translate the Vietnamese). */
 const HIDES = (mode) => mode === 'vocab' || mode === 'cx' || mode === 'cxm';
 /** Card meaning lines: English headline + Vietnamese under it (Vietnamese alone when there is no English). */
-const meaningHtml = (c, big) => `<p class="meaning${big ? ' big-meaning' : ''}">${esc(c.en || c.vi)}</p>${c.en ? `<p class="vi muted">${esc(c.vi)}</p>` : ''}`;
+const meaningHtml = (c, big) => `<p class="meaning${big ? ' big-meaning' : ''}">${esc(c.en || c.vi)}</p>${c.en ? `<p class="vi muted${EN ? ' han' : ''}">${esc(c.vi)}</p>` : ''}`;
 
 function write() {
   const { state, mode } = view;

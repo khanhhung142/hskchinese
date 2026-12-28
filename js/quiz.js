@@ -31,7 +31,7 @@ export function fromEnglish(raw) {
   const multi = new Set(raw.words.map((w) => w.word.toLowerCase()).filter((w) => w.includes(' ')));
   return {
     lessons: raw.lessons,
-    words: raw.words.map((w) => ({ hanzi: w.word, pinyin: w.ipa ? [w.ipa] : [], meanings: w.meanings, en: '', lesson: w.lesson })),
+    words: raw.words.map((w) => ({ hanzi: w.word, pinyin: w.ipa ? [w.ipa] : [], meanings: w.meanings, en: '', zh: w.zh ?? '', lesson: w.lesson })),
     sentences: raw.sentences.map((s) => ({ ...s, tokens: enTokens(s.text, multi), en: '', sense: 0 })),
   };
 }
