@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Học từ tiếng Anh",
+  "short_name": "Tiếng Anh",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7b3d0",
+  "theme_color": "#a2a9f0",
+  "icons": [
+    { "src": "../icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "../icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
