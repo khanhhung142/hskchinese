@@ -514,6 +514,7 @@ body.typing .tips { display: none; }
 /* Ghép nghĩa: two columns, hanzi left, meaning right */
 .match { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; }
 .match-c { min-height: 56px; padding: 8px 10px; font: inherit; color: var(--text); background: var(--surface); border: 2.5px solid var(--line); border-radius: var(--r-ctl); overflow-wrap: anywhere; }
+.match-en { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 .match-c.han { font-family: var(--han); font-size: 24px; }
 .match-c.sel { border-color: var(--accent); background: var(--accent-soft); }
 .match-c.bad { border-color: #e5484d; animation: match-shake .3s; }

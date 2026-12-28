@@ -246,7 +246,7 @@ function practice() {
 /** Ghép nghĩa: 5 words on the left, their meanings shuffled on the right; tap one of each to pair. */
 function startMatch(cx) {
   // Chinext: Từ vựng items of the picked lessons, as {hanzi, meanings} like vocab words
-  const pool = cx ? [...new Map(cxPool('cxw').map((x) => [x.zh, { hanzi: x.zh, meanings: [x.vi] }])).values()] : practiceWords().filter(inLesson);
+  const pool = cx ? [...new Map(cxPool('cxw').map((x) => [x.zh, { hanzi: x.zh, meanings: [x.vi], en: x.en }])).values()] : practiceWords().filter(inLesson);
   if (pool.length < 2) return alert(`${cx ? cxPickName() : pickedName()} chưa đủ từ để ghép.`);
   const ws = shuffle(pool).slice(0, 5);
   view = { name: 'match', cx, ws, right: shuffle(ws.map((w) => w.hanzi)), ok: [], sel: null, bad: null, miss: 0 };
@@ -254,13 +254,13 @@ function startMatch(cx) {
 }
 function match() {
   const { ws, right, ok, sel, bad, miss, cx } = view;
-  const cell = (side, hz, label, han) => `<button class="match-c${han ? ' han' : ''}${ok.includes(hz) ? ' ok' : ''}${sel?.side === side && sel.hz === hz ? ' sel' : ''}${bad?.includes(`${side}${hz}`) ? ' bad' : ''}" data-action="match-pick" data-side="${side}" data-hz="${esc(hz)}"${ok.includes(hz) ? ' disabled' : ''}>${esc(label)}</button>`;
+  const cell = (side, hz, label, han, en) => `<button class="match-c${han ? ' han' : ''}${ok.includes(hz) ? ' ok' : ''}${sel?.side === side && sel.hz === hz ? ' sel' : ''}${bad?.includes(`${side}${hz}`) ? ' bad' : ''}" data-action="match-pick" data-side="${side}" data-hz="${esc(hz)}"${ok.includes(hz) ? ' disabled' : ''}>${esc(label)}${en && !EN ? `<small class="match-en">${esc(en)}</small>` : ''}</button>`;
   const byHz = Object.fromEntries(ws.map((w) => [w.hanzi, w]));
   const done = ok.length === ws.length;
   return `<main class="page">
     <header class="list-head"><button class="icon-btn" data-action="${cx ? 'cxp' : 'practice'}" aria-label="Quay lại">${icon('arrow-left')}</button><h1>Ghép nghĩa</h1><span class="counter">${ok.length}/${ws.length}</span></header>
     <p class="tomie wb-toast" role="status"></p>
-    <div class="match">${ws.map((w, i) => cell('l', w.hanzi, w.hanzi, true) + cell('r', right[i], byHz[right[i]].meanings.join('; '))).join('')}</div>
+    <div class="match">${ws.map((w, i) => cell('l', w.hanzi, w.hanzi, true) + cell('r', right[i], byHz[right[i]].meanings.join('; '), false, byHz[right[i]].en)).join('')}</div>
     ${done ? `<p class="muted center">Xong! Sai ${miss} lần.</p><div class="footer"><button class="btn primary block" data-action="${cx ? 'cx-match' : 'match'}">${icon('shuffle')} Lượt mới</button></div>` : ''}
   </main>`;
 }
