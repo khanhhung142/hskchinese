@@ -1051,7 +1051,10 @@ async function openToeic(sk, id) {
 }
 // ponytail: raw x 5 clamped to 5–495 is a rough linear estimate; ETS uses a per-form conversion table.
 const toeicScale = (s) => Math.max(5, Math.min(495, s * 5));
-const sample = (title, text, au) => `<details class="wb-tr"><summary>${title}</summary>${au ? `<button class="speak sm" data-au="${esc(au)}" aria-label="Nghe">${icon('speaker-high', true)}</button>` : ''}<p class="t-pre">${esc(text)}</p></details>`;
+const sample = (title, text, au, vi = '') => `<details class="wb-tr"><summary>${title}</summary>${au ? `<button class="speak sm" data-au="${esc(au)}" aria-label="Nghe">${icon('speaker-high', true)}</button>` : ''}<p class="t-pre">${esc(text)}</p>${vi ? `<p class="t-pre muted">${esc(vi)}</p>` : ''}</details>`;
+// Vietnamese for Speaking/Writing prompts and samples: toeic.vi {english: vi}.
+const tvi = (s) => toeic?.vi?.[s] ?? '';
+const nghia = (...ss) => { const v = ss.map(tvi).filter(Boolean).join('\n\n'); return v ? `<details class="wb-tr"><summary>Nghĩa</summary><p class="t-pre">${esc(v)}</p></details>` : ''; };
 const recBtn = (k) => `<span class="t-rec"><button class="btn" data-action="t-rec" data-k="${k}">${icon('microphone')} Ghi âm</button><audio controls hidden data-rec="${k}"></audio></span>`;
 function toeicView() {
   const back = (sk = '') => `<button class="icon-btn" data-action="${view.lvl ? 'toeic' : 'home'}" data-sk="${sk}" aria-label="Quay lại">${icon('arrow-left')}</button>`;
@@ -1103,15 +1106,15 @@ function toeicView() {
     const task = (n, time, body) => `<section class="wb-part"><h2>Câu ${n}</h2><p class="muted">${time}</p>${body}</section>`;
     const info = t.q810.info;
     return `<main class="page">${head(`Nói · Test ${t.id}`, back(sk))}
-      ${t.read.map((r, i) => task(i + 1, 'Đọc to đoạn văn · chuẩn bị 45s, đọc 45s', `<p class="t-pre t-box">${esc(r.text)}</p>${recBtn(`r${i}`)}${sample('Nghe mẫu &amp; mẹo', t.tip, r.au)}`)).join('')}
-      ${t.pics.map((p, i) => task(i + 3, 'Mô tả bức tranh · chuẩn bị 45s, nói 30s', `<img class="wb-img" src="${esc(p.src)}" alt="Tranh" loading="lazy"><small class="muted">Ảnh: ${esc(p.by)}</small>${recBtn(`p${i}`)}${sample('Bài mẫu', p.sample, p.au)}`)).join('')}
-      <section class="wb-part"><h2>Câu 5–7</h2><p class="muted">Trả lời câu hỏi · chuẩn bị 3s, nói 15s / 15s / 30s</p><p class="t-box">${esc(t.q57.ctx)}</p>
-        ${t.q57.qs.map((q, i) => `<div class="wb-q"><div class="wb-qhead"><b>${i + 5}.</b><button class="speak sm" data-au="${esc(q.qa)}" aria-label="Nghe câu hỏi">${icon('speaker-high', true)}</button><span>${esc(q.q)}</span></div>${recBtn(`a${i}`)}${sample('Bài mẫu', q.sample, q.au)}</div>`).join('')}</section>
+      ${t.read.map((r, i) => task(i + 1, 'Đọc to đoạn văn · chuẩn bị 45s, đọc 45s', `<p class="t-pre t-box">${esc(r.text)}</p>${nghia(r.text)}${recBtn(`r${i}`)}${sample('Nghe mẫu &amp; mẹo', t.tip, r.au)}`)).join('')}
+      ${t.pics.map((p, i) => task(i + 3, 'Mô tả bức tranh · chuẩn bị 45s, nói 30s', `<img class="wb-img" src="${esc(p.src)}" alt="Tranh" loading="lazy"><small class="muted">Ảnh: ${esc(p.by)}</small>${recBtn(`p${i}`)}${sample('Bài mẫu', p.sample, p.au, tvi(p.sample))}`)).join('')}
+      <section class="wb-part"><h2>Câu 5–7</h2><p class="muted">Trả lời câu hỏi · chuẩn bị 3s, nói 15s / 15s / 30s</p><p class="t-box">${esc(t.q57.ctx)}</p>${nghia(t.q57.ctx)}
+        ${t.q57.qs.map((q, i) => `<div class="wb-q"><div class="wb-qhead"><b>${i + 5}.</b><button class="speak sm" data-au="${esc(q.qa)}" aria-label="Nghe câu hỏi">${icon('speaker-high', true)}</button><span>${esc(q.q)}</span></div>${nghia(q.q)}${recBtn(`a${i}`)}${sample('Bài mẫu', q.sample, q.au, tvi(q.sample))}</div>`).join('')}</section>
       <section class="wb-part"><h2>Câu 8–10</h2><p class="muted">Trả lời dựa trên thông tin · đọc 45s, chuẩn bị 3s, nói 15s / 15s / 30s</p>
         <div class="t-box"><b>${esc(info.title)}</b>${info.sub ? `<p class="t-pre muted">${esc(info.sub)}</p>` : ''}<table class="t-info">${info.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>
-        <p><button class="speak sm" data-au="${esc(t.q810.ia)}" aria-label="Nghe">${icon('speaker-high', true)}</button> <i>${esc(t.q810.intro)}</i></p>
-        ${t.q810.qs.map((q, i) => `<div class="wb-q"><div class="wb-qhead"><b>${i + 8}.</b><button class="speak sm" data-au="${esc(q.qa)}" aria-label="Nghe câu hỏi">${icon('speaker-high', true)}</button></div>${recBtn(`b${i}`)}${sample('Câu hỏi &amp; bài mẫu', `${q.q}\n\n${q.sample}`, q.au)}</div>`).join('')}</section>
-      ${task(11, 'Nêu ý kiến · chuẩn bị 45s, nói 60s', `<p class="t-box">${esc(t.q11.q)}</p>${recBtn('o')}${sample('Bài mẫu', t.q11.sample, t.q11.au)}`)}
+        <p><button class="speak sm" data-au="${esc(t.q810.ia)}" aria-label="Nghe">${icon('speaker-high', true)}</button> <i>${esc(t.q810.intro)}</i></p>${nghia(info.title, info.sub, t.q810.intro)}
+        ${t.q810.qs.map((q, i) => `<div class="wb-q"><div class="wb-qhead"><b>${i + 8}.</b><button class="speak sm" data-au="${esc(q.qa)}" aria-label="Nghe câu hỏi">${icon('speaker-high', true)}</button></div>${recBtn(`b${i}`)}${sample('Câu hỏi &amp; bài mẫu', `${q.q}\n\n${q.sample}`, q.au, [tvi(q.q), tvi(q.sample)].filter(Boolean).join('\n\n'))}</div>`).join('')}</section>
+      ${task(11, 'Nêu ý kiến · chuẩn bị 45s, nói 60s', `<p class="t-box">${esc(t.q11.q)}</p>${nghia(t.q11.q)}${recBtn('o')}${sample('Bài mẫu', t.q11.sample, t.q11.au, tvi(t.q11.sample))}`)}
       ${pg}</main>`;
   }
   const drafts = loadJSON(TOEIC_DRAFT) ?? {};
@@ -1121,9 +1124,9 @@ function toeicView() {
       ${t.pics.map((p, i) => `<div class="wb-q"><b>${i + 1}.</b> <span class="chip-sm">${esc(p.w[0])}</span> / <span class="chip-sm">${esc(p.w[1])}</span><img class="wb-img" src="${esc(p.src)}" alt="Tranh" loading="lazy"><small class="muted">Ảnh: ${esc(p.by)}</small>${area(i + 1, 2)}${sample('Câu mẫu', p.vi ? `${p.sample}\n${p.vi}` : p.sample)}</div>`).join('')}</section>
     ${t.emails.map((m, i) => `<section class="wb-part"><h2>Câu ${i + 6}</h2><p class="muted">Trả lời e-mail · 10 phút</p>
       <div class="t-box t-mail"><small>From: ${esc(m.from)}<br>To: ${esc(m.to)}<br>Subject: ${esc(m.subject)}<br>Sent: ${esc(m.sent)}</small><p class="t-pre">${esc(m.body)}</p></div>
-      <p><b>${esc(m.task)}</b></p>${area(i + 6, 8)}${sample('Bài mẫu', `${m.sample}\n\n💡 ${m.tip}`)}</section>`).join('')}
-    <section class="wb-part"><h2>Câu 8</h2><p class="muted">Viết bài luận nêu ý kiến · 30 phút, tối thiểu 300 từ</p><p class="t-box"><b>${esc(t.essay.q)}</b></p>
-      ${area(8, 14)}${sample('Dàn ý', t.essay.outline)}${sample('Bài mẫu', t.essay.sample)}</section>
+      <p><b>${esc(m.task)}</b></p>${nghia(m.body, m.task)}${area(i + 6, 8)}${sample('Bài mẫu', `${m.sample}\n\n💡 ${m.tip}`, '', tvi(m.sample))}</section>`).join('')}
+    <section class="wb-part"><h2>Câu 8</h2><p class="muted">Viết bài luận nêu ý kiến · 30 phút, tối thiểu 300 từ</p><p class="t-box"><b>${esc(t.essay.q)}</b></p>${nghia(t.essay.q)}
+      ${area(8, 14)}${sample('Dàn ý', t.essay.outline)}${sample('Bài mẫu', t.essay.sample, '', tvi(t.essay.sample))}</section>
     ${pg}</main>`;
 }
 const words = (s) => (s ?? '').trim().split(/\s+/).filter(Boolean).length;
