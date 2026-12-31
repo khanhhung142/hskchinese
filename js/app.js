@@ -1118,7 +1118,7 @@ function toeicView() {
   const area = (n, rows) => `<textarea class="t-write" data-draft="W${t.id}-${n}" rows="${rows}" spellcheck="false" placeholder="Viết bài của chị ở đây…">${esc(drafts[`W${t.id}-${n}`] ?? '')}</textarea><small class="muted t-wc" data-wc="W${t.id}-${n}">${words(drafts[`W${t.id}-${n}`])} từ</small>`;
   return `<main class="page">${head(`Viết · Test ${t.id}`, back(sk))}
     <section class="wb-part"><h2>Câu 1–5</h2><p class="muted">Viết MỘT câu về bức tranh, dùng đủ 2 từ cho sẵn · 8 phút cho cả 5 câu</p>
-      ${t.pics.map((p, i) => `<div class="wb-q"><b>${i + 1}.</b> <span class="chip-sm">${esc(p.w[0])}</span> / <span class="chip-sm">${esc(p.w[1])}</span><img class="wb-img" src="${esc(p.src)}" alt="Tranh" loading="lazy"><small class="muted">Ảnh: ${esc(p.by)}</small>${area(i + 1, 2)}${sample('Câu mẫu', p.sample)}</div>`).join('')}</section>
+      ${t.pics.map((p, i) => `<div class="wb-q"><b>${i + 1}.</b> <span class="chip-sm">${esc(p.w[0])}</span> / <span class="chip-sm">${esc(p.w[1])}</span><img class="wb-img" src="${esc(p.src)}" alt="Tranh" loading="lazy"><small class="muted">Ảnh: ${esc(p.by)}</small>${area(i + 1, 2)}${sample('Câu mẫu', p.vi ? `${p.sample}\n${p.vi}` : p.sample)}</div>`).join('')}</section>
     ${t.emails.map((m, i) => `<section class="wb-part"><h2>Câu ${i + 6}</h2><p class="muted">Trả lời e-mail · 10 phút</p>
       <div class="t-box t-mail"><small>From: ${esc(m.from)}<br>To: ${esc(m.to)}<br>Subject: ${esc(m.subject)}<br>Sent: ${esc(m.sent)}</small><p class="t-pre">${esc(m.body)}</p></div>
       <p><b>${esc(m.task)}</b></p>${area(i + 6, 8)}${sample('Bài mẫu', `${m.sample}\n\n💡 ${m.tip}`)}</section>`).join('')}
